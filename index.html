@@ -2562,7 +2562,16 @@ async function loadClientDashboard() {
     $('dash-active-services').textContent = data.stats.active_services;
     $('dash-open-orders').textContent = data.stats.orders;
     $('dash-unread-messages').textContent = data.stats.unread_messages;
-    $('dash-project-progress').textContent = '—';
+  var progressItems = data.services.filter(function (item) {
+  return item.status !== 'cancelled';
+});
+
+var averageProgress = progressItems.length
+  ? Math.round(progressItems.reduce(function (total, item) {
+      return total + Number(item.progress || 0);
+    }, 0) / progressItems.length)
+  : 0;
+$('dash-project-progress').textContent = averageProgress + '%';
 
     servicesBox.innerHTML = data.services.length
       ? data.services.map(function (item) {
