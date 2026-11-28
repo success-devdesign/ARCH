@@ -2369,8 +2369,11 @@ $('client-register-form').addEventListener('submit', async function (e) {
   try {
     var response = await fetch(CLIENT_API + '/auth/register', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      credentials: 'include',
+headers: {
+  'Content-Type': 'application/json',
+  'X-ARCH-CSRF': '1'
+},
+ credentials: 'include',
       body: JSON.stringify(payload)
     });
 
@@ -2411,8 +2414,11 @@ async function verifyClientEmail() {
   try {
     var response = await fetch(CLIENT_API + '/auth/verify-email', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ token: token })
+      headers: {
+  'Content-Type': 'application/json',
+  'X-ARCH-CSRF': '1'
+},
+   body: JSON.stringify({ token: token })
     });
 
     var data = await response.json();
@@ -2444,8 +2450,11 @@ $('resend-verification').addEventListener('click', async function () {
   try {
     var response = await fetch(CLIENT_API + '/auth/resend-verification', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email: email.trim() })
+     headers: {
+  'Content-Type': 'application/json',
+  'X-ARCH-CSRF': '1'
+},
+ body: JSON.stringify({ email: email.trim() })
     });
 
     var data = await response.json();
@@ -2471,8 +2480,11 @@ $('client-login-form').addEventListener('submit', async function (e) {
   try {
     var response = await fetch(CLIENT_API + '/auth/login', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      credentials: 'include',
+     headers: {
+  'Content-Type': 'application/json',
+  'X-ARCH-CSRF': '1'
+},
+   credentials: 'include',
       body: JSON.stringify({
         email: email,
         password: password
@@ -2514,6 +2526,14 @@ $('client-login-form').addEventListener('submit', async function (e) {
 });
 
 async function loadClientDashboard() {
+   function esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
   var servicesBox = $('dashboard-services');
   var updatesBox = $('dashboard-updates');
   var ordersBox = $('dashboard-orders');
