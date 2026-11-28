@@ -2614,10 +2614,32 @@ $('dash-project-progress').textContent = averageProgress + '%';
     ordersBox.innerHTML = (orderHtml || 'No orders yet.') +
       (invoiceHtml ? '<h3 style="margin-top:20px">Invoices</h3>' + invoiceHtml : '');
 
-    messagesBox.textContent = data.stats.unread_messages
-      ? data.stats.unread_messages + ' unread message(s) from the ARCH team.'
-      : 'No unread messages.';
+try {
+  var messageResponse = await fetch(CLIENT_API + '/messages', {
+    method: 'GET',
+    credentials: 'include'
+  });
 
+  if (!messageResponse.ok) throw new Error('Messages unavailable');
+
+  var messageData = await messageResponse.json();
+
+  messagesBox.innerHTML = messageData.messages.length
+    ? messageData.messages.map(function (item) {
+        return '<div style="padding:12px 0;border-bottom:1px solid rgba(0,0,0,.1)">' +
+          '<strong>' + esc(item.sender_name || 'ARCH Team') + '</strong>' +
+          '<p style="margin:6px 0 0">' + esc(item.subject || 'Message') + '</p>' +
+          '<p style="margin:6px 0 0">' + esc(item.body || '') + '</p>' +
+          '<small>' + esc(new Date(item.created_at).toLocaleDateString()) + '</small>' +
+        '</div>';
+      }).join('')
+    : 'No messages yet.';
+
+  $('dash-unread-messages').textContent = '0';
+
+} catch (error) {
+  messagesBox.textContent = 'Unable to load messages right now.';
+}
   } catch (error) {
     servicesBox.textContent = 'Unable to load dashboard. Please refresh the page.';
     updatesBox.textContent = 'Unable to load updates.';
