@@ -1787,23 +1787,19 @@ textarea.fi{height:auto;min-height:140px;padding:14px 16px;resize:vertical}
 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:16px;margin-bottom:35px">
 <div class="formbox">
 <div class="eb">ACTIVE SERVICES</div>
-<h2 style="font-size:32px;margin-top:12px">0</h2>
-<p>Your ongoing services</p>
+<h2 id="dash-active-services" style="font-size:32px;margin-top:12px">0</h2><p>Your ongoing services</p>
 </div>
 <div class="formbox">
 <div class="eb">PROJECT PROGRESS</div>
-<h2 style="font-size:32px;margin-top:12px">0%</h2>
-<p>Overall project progress</p>
+<h2 id="dash-project-progress" style="font-size:32px;margin-top:12px">—</h2><p>Overall project progress</p>
 </div>
 <div class="formbox">
 <div class="eb">OPEN ORDERS</div>
-<h2 style="font-size:32px;margin-top:12px">0</h2>
-<p>Orders being processed</p>
+<h2 id="dash-open-orders" style="font-size:32px;margin-top:12px">0</h2><p>Orders being processed</p>
 </div>
 <div class="formbox">
 <div class="eb">UNREAD MESSAGES</div>
-<h2 style="font-size:32px;margin-top:12px">0</h2>
-<p>Messages from ARCH</p>
+<h2 id="dash-unread-messages" style="font-size:32px;margin-top:12px">0</h2><p>Messages from ARCH</p>
 </div>
 </div>
 
@@ -2298,6 +2294,9 @@ var navKey = h;
 if (sv) { h = 'service'; navKey = 'services'; }
 else if (VIEWS.indexOf(h) < 0) { h = 'home'; navKey = 'home'; }
 current = h;
+if (h === 'dashboard') {
+  loadClientDashboard();
+}
 VIEWS.concat(['service']).forEach(function (v) { $('v-' + v).hidden = (v !== h); });
 if (sv) { renderDetail(sv); }
 Array.prototype.forEach.call(document.querySelectorAll('[data-nav]'), function (a) {
@@ -2512,6 +2511,111 @@ $('client-login-form').addEventListener('submit', async function (e) {
   } catch (error) {
     note.textContent = 'Unable to connect right now. Please try again shortly.';
   }
+});
+
+async function loadClientDashboard() {
+  var servicesBox = $('dashboard-services');
+  var updatesBox = $('dashboard-updates');
+  var ordersBox = $('dashboard-orders');
+  var messagesBox = $('dashboard-messages');
+
+  servicesBox.textContent = 'Loading your projects...';
+  updatesBox.textContent = 'Loading updates...';
+  ordersBox.textContent = 'Loading orders...';
+  messagesBox.textContent = 'Loading messages...';
+
+  try {
+    var response = await fetch(CLIENT_API + '/dashboard', {
+      method: 'GET',
+      credentials: 'include'
+    });
+
+    if (response.status === 401) {
+      window.location.hash = 'login';
+      return;
+    }
+
+    if (!response.ok) throw new Error('Dashboard unavailable');
+
+    var data = await response.json();
+
+    $('dash-active-services').textContent = data.stats.active_services;
+    $('dash-open-orders').textContent = data.stats.orders;
+    $('dash-unread-messages').textContent = data.stats.unread_messages;
+    $('dash-project-progress').textContent = '—';
+
+    servicesBox.innerHTML = data.services.length
+      ? data.services.map(function (item) {
+          return '<div style="padding:12px 0;border-bottom:1px solid rgba(0,0,0,.1)">' +
+            '<strong>' + esc(item.service_name || 'ARCH Service') + '</strong>' +
+            '<p style="margin:6px 0 0">Status: ' + esc(item.status || 'Pending') + '</p>' +
+          '</div>';
+        }).join('')
+      : 'No active services yet.';
+
+    updatesBox.innerHTML = data.updates.length
+      ? data.updates.map(function (item) {
+          return '<div style="padding:12px 0;border-bottom:1px solid rgba(0,0,0,.1)">' +
+            '<strong>' + esc(item.title || 'Project update') + '</strong>' +
+            '<p style="margin:6px 0 0">' + esc(item.body || '') + '</p>' +
+            '<small>' + esc(new Date(item.created_at).toLocaleDateString()) + '</small>' +
+          '</div>';
+        }).join('')
+      : 'No updates yet.';
+
+    var invoiceHtml = data.invoices.map(function (item) {
+      return '<div style="padding:12px 0;border-bottom:1px solid rgba(0,0,0,.1)">' +
+        '<strong>Invoice ' + esc(item.number || '') + '</strong>' +
+        '<p style="margin:6px 0 0">' + esc(item.description || '') + '</p>' +
+        '<p style="margin:6px 0 0">Status: ' + esc(item.effective_status || 'Pending') + '</p>' +
+      '</div>';
+    }).join('');
+
+    var orderHtml = data.orders.map(function (item) {
+      return '<div style="padding:12px 0;border-bottom:1px solid rgba(0,0,0,.1)">' +
+        '<strong>' + esc(item.service_name || 'Service order') + '</strong>' +
+        '<p style="margin:6px 0 0">Order: ' + esc(item.order_number || '') + '</p>' +
+        '<p style="margin:6px 0 0">Status: ' + esc(item.status || 'New') + '</p>' +
+      '</div>';
+    }).join('');
+
+    ordersBox.innerHTML = (orderHtml || 'No orders yet.') +
+      (invoiceHtml ? '<h3 style="margin-top:20px">Invoices</h3>' + invoiceHtml : '');
+
+    messagesBox.textContent = data.stats.unread_messages
+      ? data.stats.unread_messages + ' unread message(s) from the ARCH team.'
+      : 'No unread messages.';
+
+  } catch (error) {
+    servicesBox.textContent = 'Unable to load dashboard. Please refresh the page.';
+    updatesBox.textContent = 'Unable to load updates.';
+    ordersBox.textContent = 'Unable to load orders.';
+    messagesBox.textContent = 'Unable to load messages.';
+  }
+}
+
+$('client-logout').addEventListener('click', async function () {
+  var button = $('client-logout');
+  button.disabled = true;
+  button.textContent = 'Signing out...';
+
+  try {
+    await fetch(CLIENT_API + '/auth/logout', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-ARCH-CSRF': '1'
+      },
+      credentials: 'include',
+      body: JSON.stringify({})
+    });
+  } catch (error) {
+    // Continue to the login page even if the request fails.
+  }
+
+  button.disabled = false;
+  button.textContent = 'Sign out';
+  window.location.hash = 'login';
 });
 
 window.addEventListener('hashchange', route);
