@@ -2559,9 +2559,12 @@ async function loadClientDashboard() {
 
     var data = await response.json();
 
-    $('dash-active-services').textContent = data.stats.active_services;
-    $('dash-open-orders').textContent = data.stats.orders;
-    $('dash-unread-messages').textContent = data.stats.unread_messages;
+   $('dashboard-welcome').textContent =
+  'Welcome back, ' + (data.client.name || 'Client') + '. Here is your workspace.';
+$('dash-active-services').textContent = data.stats.active_services || 0;
+$('dash-open-orders').textContent = data.stats.orders || 0;
+$('dash-unread-messages').textContent = data.stats.unread_messages || 0;
+
   var progressItems = data.services.filter(function (item) {
   return item.status !== 'cancelled';
 });
