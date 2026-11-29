@@ -2396,8 +2396,14 @@ if (sv) { h = 'service'; navKey = 'services'; }
 else if (VIEWS.indexOf(h) < 0) { h = 'home'; navKey = 'home'; }
 current = h;
 if (h === 'dashboard') {
-  loadClientDashboard();
+  loadClientDashboard();}
+ 
+if (h === 'cart') {
+  renderCart();
 }
+if (h === 'checkout') {
+  renderCheckout();}
+ 
 VIEWS.concat(['service']).forEach(function (v) { $('v-' + v).hidden = (v !== h); });
 if (sv) { renderDetail(sv); }
 Array.prototype.forEach.call(document.querySelectorAll('[data-nav]'), function (a) {
