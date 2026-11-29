@@ -1135,7 +1135,7 @@ textarea.fi{height:auto;min-height:140px;padding:14px 16px;resize:vertical}
 <a class="nl" href="#process" data-nav="process">Process</a>
 <a class="nl" href="#about" data-nav="about">About</a>
 <a class="nl" href="#journal" data-nav="journal">Journal</a>
-<a class="btn btn-line" href="#login" data-nav="login">Client Login</a>
+<a class="btn btn-line" href="#login" data-nav="login" id="client-login-nav">Client Login</a>
  <a class="btn btn-line" href="#book">Book a Strategy Call</a>
 </nav>
 </div>
@@ -2559,7 +2559,7 @@ async function loadClientDashboard() {
     if (!response.ok) throw new Error('Dashboard unavailable');
 
     var data = await response.json();
-
+$('client-login-nav').style.display = 'none';
    $('dashboard-welcome').textContent =
   'Welcome back, ' + (data.client.name || 'Client') + '. Here is your workspace.';
 $('dash-active-services').textContent = data.stats.active_services || 0;
@@ -2670,6 +2670,7 @@ $('client-logout').addEventListener('click', async function () {
 
   button.disabled = false;
   button.textContent = 'Sign out';
+ $('client-login-nav').style.display = '';
   window.location.hash = 'login';
 });
 
