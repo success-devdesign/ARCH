@@ -2238,6 +2238,60 @@ return o;
 });
 })();
 
+function getCart() {
+  try {
+    return JSON.parse(localStorage.getItem('arch_service_cart') || '[]');
+  } catch (e) {
+    return [];
+  }
+}
+
+function addToCart(slug) {
+  var cart = getCart();
+
+  if (!cart.includes(slug) && SVC_BY_SLUG[slug]) {
+    cart.push(slug);
+    localStorage.setItem('arch_service_cart', JSON.stringify(cart));
+  }
+}
+
+function renderCart() {
+  var cart = getCart();
+  var el = $('cart-items');
+
+  if (!cart.length) {
+    el.innerHTML = '<p>Your cart is empty. Please choose a service first.</p>';
+    return;
+  }
+
+  el.innerHTML = cart.map(function (slug) {
+    var s = SVC_BY_SLUG[slug];
+    if (!s) return '';
+
+    return '<div style="padding:18px 0;border-bottom:1px solid #ddd">' +
+      '<h3>' + esc(s.name) + '</h3>' +
+      '<p>' + esc(s.desc) + '</p>' +
+      '<p><strong>Duration:</strong> ' + esc(s.dur) + '</p>' +
+      '<p><strong>Price:</strong> Custom quote</p>' +
+      '</div>';
+  }).join('');
+}
+
+function renderCheckout() {
+  var cart = getCart();
+  var el = $('checkout-summary');
+
+  if (!cart.length) {
+    el.innerHTML = '<p>Your cart is empty. <a href="#services">Choose a service</a> first.</p>';
+    return;
+  }
+
+  el.innerHTML = '<h2>Your selected services</h2>' + cart.map(function (slug) {
+    var s = SVC_BY_SLUG[slug];
+    return s ? '<p><strong>' + esc(s.name) + '</strong> — Custom quote</p>' : '';
+  }).join('');
+}
+
 function adminBox() {
 return '<div class="tx"><h3>Not sure this is the right choice?</h3><p>Don&rsquo;t know if this is the right choice? Call an admin and we&rsquo;ll help you pick the service that fits your store.</p><span class="ph2">Admins are available Monday to Friday, 9:00 AM to 5:00 PM Central Time.</span></div><a class="btn btn-gold" href="#book">Call an Admin</a>';
 }
@@ -2372,6 +2426,15 @@ setGroup('design', false);
 Array.prototype.forEach.call(document.querySelectorAll('[data-admin]'), function (el) { el.innerHTML = adminBox(); });
 
 document.addEventListener('click', function (e) {
+var addService = e.target.closest ? e.target.closest('[data-add-service]') : null;
+
+if (addService) {
+  e.preventDefault();
+  addToCart(addService.getAttribute('data-add-service'));
+  window.location.hash = 'cart';
+  return;
+}
+ 
 var f = e.target.closest ? e.target.closest('[data-filter]') : null;
 if (f) { setGroup(f.getAttribute('data-filter'), true); return; }
 var t = e.target.closest ? e.target.closest('[data-goto-group]') : null;
