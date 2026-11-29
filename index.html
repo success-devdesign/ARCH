@@ -1837,7 +1837,54 @@ textarea.fi{height:auto;min-height:140px;padding:14px 16px;resize:vertical}
 </div>
 </section>
 </main>
+ 
+<main id="v-cart" hidden>
+<section class="bg-cream">
+<div class="wrap" style="padding-top:60px;padding-bottom:90px">
+<div class="eb eyr">YOUR SELECTION</div>
+<h1>Your <em>cart.</em></h1>
+<p>Review the service you would like ARCH to help you with.</p>
+<div class="formbox" style="margin-top:30px">
+<div id="cart-items">Your cart is empty.</div>
+<div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:25px">
+<a href="#services" class="btn btn-line">Continue browsing</a>
+<a href="#checkout" class="btn btn-gold" id="cart-checkout">Continue to checkout</a>
+</div>
+</div>
+</div>
+</section>
+</main>
+<main id="v-checkout" hidden>
+<section class="bg-cream">
+<div class="wrap" style="padding-top:60px;padding-bottom:90px">
+<div class="eb eyr">NEXT STEP</div>
+<h1>Request a <em>quote.</em></h1>
+<p>Tell us how to reach you. Our team will review your selected service and contact you.</p>
 
+<div class="formbox" style="margin-top:30px">
+<div id="checkout-summary"></div>
+
+<form id="quote-form" style="margin-top:25px">
+<label for="quote-name">Your name</label>
+<input id="quote-name" type="text" required>
+
+<label for="quote-email">Email address</label>
+<input id="quote-email" type="email" required>
+
+<label for="quote-store">Shopify store URL (optional)</label>
+<input id="quote-store" type="url" placeholder="https://yourstore.com">
+
+<label for="quote-message">Tell us a little about your project (optional)</label>
+<textarea id="quote-message" rows="4"></textarea>
+
+<button class="btn btn-gold" type="submit" style="margin-top:20px">Submit quote request</button>
+<p id="quote-note" role="status" hidden></p>
+</form>
+</div>
+</div>
+</section>
+</main>
+ 
 <!-- BOOK -->
 <main id="v-book" hidden>
 <section class="bg-cream">
