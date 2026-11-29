@@ -2363,7 +2363,7 @@ $('client-register-form').addEventListener('submit', async function (e) {
     email: $('register-email').value.trim(),
     password: $('register-password').value,
     company: $('register-company').value.trim(),
-    store_url: $('register-store').value.trim()
+ store_url: $('register-store') ? $('register-store').value.trim() : ''
   };
 
   try {
