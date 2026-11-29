@@ -2495,12 +2495,13 @@ $('client-login-form').addEventListener('submit', async function (e) {
     var data = await response.json();
 
     if (!response.ok) {
-      if (data.error === 'email_not_verified') {
-        localStorage.setItem('arch_client_email', email);
-        verifyEmail.textContent = email;
-        note.textContent = 'Please verify your email before signing in. You can request another verification link.';
-        return;
-      }
+    if (data.error === 'email_not_verified') {
+  localStorage.setItem('arch_client_email', email);
+  $('verify-email-display').textContent = email;
+  note.textContent = 'Please verify your email before signing in. You can request another verification link.';
+  window.location.hash = 'verify';
+  return;
+}
 
       if (data.error === 'account_locked') {
         note.textContent = 'Your account is temporarily locked. Please try again in 15 minutes.';
