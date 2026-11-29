@@ -2391,6 +2391,7 @@ headers: {
     }
 
     note.textContent = 'Account created! Please check your email for your verification link.';
+   window.location.hash = 'verify';
    localStorage.setItem('arch_client_email', payload.email);
     $('client-register-form').reset();
 
