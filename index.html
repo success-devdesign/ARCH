@@ -3135,13 +3135,28 @@ $('dash-project-progress').textContent = averageProgress + '%';
       '</div>';
     }).join('');
 
-    var orderHtml = data.orders.map(function (item) {
-      return '<div style="padding:12px 0;border-bottom:1px solid rgba(0,0,0,.1)">' +
-        '<strong>' + esc(item.service_name || 'Service order') + '</strong>' +
-        '<p style="margin:6px 0 0">Order: ' + esc(item.order_number || '') + '</p>' +
-        '<p style="margin:6px 0 0">Status: ' + esc(item.status || 'New') + '</p>' +
-      '</div>';
-    }).join('');
+   var orderHtml = (data.orders || []).map(function (item) {
+  var orderDate = item.created_at
+    ? new Date(item.created_at).toLocaleString()
+    : 'Date unavailable';
+
+  return '<details style="padding:14px 0;border-bottom:1px solid rgba(0,0,0,.1)">' +
+    '<summary style="cursor:pointer">' +
+      '<strong>' + esc(item.service_name || 'Service order') + '</strong>' +
+      '<span style="margin-left:8px;color:#888">' +
+        esc(item.order_number || '') +
+      '</span>' +
+    '</summary>' +
+    '<div style="padding:10px 0 0 12px">' +
+      '<p>Status: ' + esc(item.status || 'New') + '</p>' +
+      '<p>Submitted: ' + esc(orderDate) + '</p>' +
+      '<p><strong>Project details:</strong></p>' +
+      '<p style="white-space:pre-wrap">' +
+        esc(item.notes || 'No additional project details provided.') +
+      '</p>' +
+    '</div>' +
+  '</details>';
+}).join('');
 
     ordersBox.innerHTML = (orderHtml || 'No orders yet.') +
       (invoiceHtml ? '<h3 style="margin-top:20px">Invoices</h3>' + invoiceHtml : '');
