@@ -2945,7 +2945,10 @@ async function loadClientDashboard() {
     if (!response.ok) throw new Error('Dashboard unavailable');
 
     var data = await response.json();
-$('client-login-nav').style.display = 'none';
+$('client-login-nav').href = '#dashboard';
+$('client-login-nav').setAttribute('aria-label', 'Open client dashboard');
+$('client-login-nav').setAttribute('title', 'Client dashboard');
+$('client-login-nav').setAttribute('data-nav', 'dashboard');
    $('dashboard-welcome').textContent =
   'Welcome back, ' + (data.client.name || 'Client') + '. Here is your workspace.';
 $('dash-active-services').textContent = data.stats.active_services || 0;
@@ -3056,8 +3059,11 @@ $('client-logout').addEventListener('click', async function () {
 
   button.disabled = false;
   button.textContent = 'Sign out';
- $('client-login-nav').style.display = '';
-  window.location.hash = 'login';
+$('client-login-nav').href = '#login';
+$('client-login-nav').setAttribute('aria-label', 'Client login');
+$('client-login-nav').setAttribute('title', 'Client login');
+$('client-login-nav').setAttribute('data-nav', 'login');
+ window.location.hash = 'login';
 });
 
 window.addEventListener('hashchange', route);
