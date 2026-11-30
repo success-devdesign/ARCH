@@ -2420,6 +2420,7 @@ function renderGuestCartItems(el, items) {
       '</div>';
   }).join('');}
  
+
 async function renderCheckout() {
   var el = $('checkout-summary');
   el.innerHTML = '<p>Loading your selected services...</p>';
@@ -2429,8 +2430,42 @@ async function renderCheckout() {
       credentials: 'include'
     });
 
+    var items = [];
+
+    // Guest checkout: preserve and display the local cart.
     if (response.status === 401) {
-      window.location.hash = 'login';
+      var guestCart = getCart();
+
+      items = guestCart.map(function (slug) {
+        var service = SVC_BY_SLUG[slug];
+
+        if (!service) return null;
+
+        return {
+          name: service.name || service.title || slug,
+          description: service.description || ''
+        };
+      }).filter(Boolean);
+
+      if (!items.length) {
+        el.innerHTML = '<p>Your cart is empty. <a href="#services">Choose a service</a> first.</p>';
+        return;
+      }
+
+      el.innerHTML = '<h2>Your selected services</h2>' +
+        items.map(function (item) {
+          return '<div style="padding:12px 0;border-bottom:1px solid #ddd">' +
+            '<strong>' + esc(item.name) + '</strong>' +
+            '<p>Custom quote — pricing will be confirmed by ARCH.</p>' +
+            '</div>';
+        }).join('') +
+        '<div style="margin-top:25px;padding:20px;border:1px solid var(--edge)">' +
+        '<h3>One more step!</h3>' +
+        '<p>Please sign in or create a free client account to submit your service request.</p>' +
+        '<a href="#login" class="btn btn-gold">Sign In</a> ' +
+        '<a href="#register" class="btn btn-line">Create Account</a>' +
+        '</div>';
+
       return;
     }
 
@@ -2440,7 +2475,7 @@ async function renderCheckout() {
       throw new Error(data.error || 'Could not load your services.');
     }
 
-    var items = data.items || [];
+    items = data.items || [];
 
     if (!items.length) {
       el.innerHTML = '<p>Your cart is empty. <a href="#services">Choose a service</a> first.</p>';
@@ -2460,6 +2495,7 @@ async function renderCheckout() {
     el.innerHTML = '<p>Unable to load your selected services. Please try again.</p>';
   }
 }
+ 
 function adminBox() {
 return '<div class="tx"><h3>Not sure this is the right choice?</h3><p>Don&rsquo;t know if this is the right choice? Call an admin and we&rsquo;ll help you pick the service that fits your store.</p><span class="ph2">Admins are available Monday to Friday, 9:00 AM to 5:00 PM Central Time.</span></div><a class="btn btn-gold" href="#book">Call an Admin</a>';
 }
@@ -2920,6 +2956,7 @@ $('resend-verification').addEventListener('click', async function () {
 
 verifyClientEmail();
 
+
 $('client-login-form').addEventListener('submit', async function (e) {
   e.preventDefault();
 
@@ -2933,11 +2970,11 @@ $('client-login-form').addEventListener('submit', async function (e) {
   try {
     var response = await fetch(CLIENT_API + '/auth/login', {
       method: 'POST',
-     headers: {
-  'Content-Type': 'application/json',
-  'X-ARCH-CSRF': '1'
-},
-   credentials: 'include',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-ARCH-CSRF': '1'
+      },
+      credentials: 'include',
       body: JSON.stringify({
         email: email,
         password: password
@@ -2947,13 +2984,13 @@ $('client-login-form').addEventListener('submit', async function (e) {
     var data = await response.json();
 
     if (!response.ok) {
-    if (data.error === 'email_not_verified') {
-  localStorage.setItem('arch_client_email', email);
-  $('verify-email-display').textContent = email;
-  note.textContent = 'Please verify your email before signing in. You can request another verification link.';
-  window.location.hash = 'verify';
-  return;
-}
+      if (data.error === 'email_not_verified') {
+        localStorage.setItem('arch_client_email', email);
+        $('verify-email-display').textContent = email;
+        note.textContent = 'Please verify your email before signing in. You can request another verification link.';
+        window.location.hash = 'verify';
+        return;
+      }
 
       if (data.error === 'account_locked') {
         note.textContent = 'Your account is temporarily locked. Please try again in 15 minutes.';
@@ -2970,11 +3007,49 @@ $('client-login-form').addEventListener('submit', async function (e) {
     }
 
     localStorage.setItem('arch_client_email', data.client.email);
-    note.textContent = 'Login successful. Opening your dashboard...';
+
+    // Transfer guest cart services into the client account.
+    var guestCart = getCart();
+    var cartTransferred = true;
+
+    for (var i = 0; i < guestCart.length; i++) {
+      var backendSlug = guestCart[i].replace(/^service-/, '');
+      var serviceId = SERVICE_IDS[backendSlug];
+
+      if (!serviceId) {
+        cartTransferred = false;
+        continue;
+      }
+
+      var cartResponse = await fetch(CLIENT_API + '/cart', {
+        method: 'POST',
+        credentials: 'include',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-ARCH-CSRF': '1'
+        },
+        body: JSON.stringify({
+          service_id: serviceId
+        })
+      });
+
+      if (!cartResponse.ok) {
+        cartTransferred = false;
+      }
+    }
+
+    if (cartTransferred) {
+      localStorage.removeItem('arch_service_cart');
+    }
+
+    note.textContent = cartTransferred
+      ? 'Login successful. Opening your dashboard...'
+      : 'Login successful, but some cart items could not be transferred. Your guest cart has been preserved.';
 
     window.location.hash = 'dashboard';
 
   } catch (error) {
+    console.error('Login error:', error);
     note.textContent = 'Unable to connect right now. Please try again shortly.';
   }
 });
