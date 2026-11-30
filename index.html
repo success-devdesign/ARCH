@@ -2238,6 +2238,29 @@ return o;
 });
 })();
 
+var SERVICE_IDS = {
+  'premium-shopify-store-design-and-ux': 'b0d07b1f-2153-4112-9f99-22340f40bb1d',
+  'product-merchandising-and-revenue-optimization': 'c4db5129-5177-48df-8c51-89cd4035d3c4',
+  'influencer-ugc-and-performance-creative': '59cd3f4a-a9fe-4115-b485-aec62f490c7d',
+  'customer-loyalty-and-vip-programs': 'f73892f7-10c1-4ffe-b3cb-0c0375f667ba',
+  'subscription-and-recurring-revenue-systems': 'ab5d21f8-ef6d-425f-a97e-4199ae93b7d6',
+  'meta-ads-management': '84bbebd8-d490-402c-a99e-48fb05702b33',
+  'google-ads-and-shopping-management': '83e0cc14-c4fd-47f3-8f6a-8f21760c8406',
+  'ecommerce-seo-and-organic-growth': '4ae92acf-72d6-434f-8b1f-abff486c32e5',
+  'ai-search-and-generative-engine-optimization-geo': 'af6d1928-8cb4-4036-bf4c-e8b475de0596',
+  'email-marketing-and-automation': '10641d7f-7b4a-4375-aa38-67b1012be7b6',
+  'sms-and-whatsapp-marketing-automation': '3879dfd3-ab8e-408a-8784-551151bc87ab',
+  'omnichannel-and-social-commerce-growth': 'f1904074-6897-4527-bf71-c6ac994c4b2c',
+  'shopify-store-conversion-optimization-cro': 'ce6b7360-f859-41f9-9263-44b7c9e417e1',
+  'ecommerce-speed-and-technical-optimization': 'eecfecf1-f3ca-4547-b2c1-641da5afd179',
+  'checkout-and-cart-optimization': 'f10c60f7-054d-4295-90a6-9b5037653a73',
+  'ecommerce-personalization-and-customer-segmentation': '9ca6c952-16c3-44f9-a43d-b02610f37d7c',
+  'ecommerce-analytics-attribution-and-profitability-intelligen': 'e7846a27-c3b2-49ca-80a3-1ae80e6b154d',
+  'inventory-demand-forecasting-and-operations-optimization': '624b5c5f-b9dc-47ba-9887-0cb178b22bfd',
+  'international-ecommerce-expansion': '6c145ef3-d619-4ccc-9282-1563b04ea96f',
+  'ai-powered-ecommerce-automation-and-customer-experience': '33cd8b74-ee9f-48ae-9745-4ac47707cad8'
+};
+
 function getCart() {
   try {
     return JSON.parse(localStorage.getItem('arch_service_cart') || '[]');
@@ -2246,24 +2269,90 @@ function getCart() {
   }
 }
 
-function addToCart(slug) {
-  var cart = getCart();
+async function addToCart(slug) {
+  var backendSlug = slug.replace(/^service-/, '');
+  var serviceId = SERVICE_IDS[backendSlug];
 
-  if (!cart.includes(slug) && SVC_BY_SLUG[slug]) {
-    cart.push(slug);
-    localStorage.setItem('arch_service_cart', JSON.stringify(cart));
-  }
-}
-
-function renderCart() {
-  var cart = getCart();
-  var el = $('cart-items');
-
-  if (!cart.length) {
-    el.innerHTML = '<p>Your cart is empty. Please choose a service first.</p>';
+  if (!serviceId) {
+    alert('We could not identify this service. Please contact ARCH.');
     return;
   }
 
+  try {
+    var response = await fetch(CLIENT_API + '/cart', {
+      method: 'POST',
+      credentials: 'include',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-ARCH-CSRF': '1'
+      },
+      body: JSON.stringify({
+        service_id: serviceId
+      })
+    });
+
+    if (response.status === 401) {
+      localStorage.setItem('arch_pending_service', slug);
+      window.location.hash = 'login';
+      return;
+    }
+
+    var data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || 'Could not add this service.');
+    }
+
+    window.location.hash = 'cart';
+
+  } catch (error) {
+    console.error('Add to cart error:', error);
+    alert(error.message || 'Something went wrong. Please try again.');
+  }
+}
+
+async function renderCart() {
+  var el = $('cart-items');
+  el.innerHTML = '<p>Loading your cart...</p>';
+
+  try {
+    var response = await fetch(CLIENT_API + '/cart', {
+      credentials: 'include'
+    });
+
+    if (response.status === 401) {
+      window.location.hash = 'login';
+      return;
+    }
+
+    var data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || 'Could not load your cart.');
+    }
+
+    var items = data.items || [];
+
+    if (!items.length) {
+      el.innerHTML = '<p>Your cart is empty. Please choose a service first.</p>';
+      return;
+    }
+
+    el.innerHTML = items.map(function (item) {
+      return '<div style="padding:18px 0;border-bottom:1px solid #ddd">' +
+        '<h3>' + esc(item.name) + '</h3>' +
+        '<p>' + esc(item.description || '') + '</p>' +
+        '<p><strong>Category:</strong> ' + esc(item.category || 'Service') + '</p>' +
+        '<p><strong>Price:</strong> Custom quote</p>' +
+        '<button type="button" class="btn btn-line" data-remove-cart="' + esc(item.id) + '">Remove</button>' +
+        '</div>';
+    }).join('');
+
+  } catch (error) {
+    console.error('Cart loading error:', error);
+    el.innerHTML = '<p>Unable to load your cart. Please refresh and try again.</p>';
+  }
+}
   el.innerHTML = cart.map(function (slug) {
     var s = SVC_BY_SLUG[slug];
     if (!s) return '';
