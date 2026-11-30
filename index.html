@@ -2520,15 +2520,39 @@ renderPosts();
 setGroup('design', false);
 Array.prototype.forEach.call(document.querySelectorAll('[data-admin]'), function (el) { el.innerHTML = adminBox(); });
 
-document.addEventListener('click', function (e) {
+document.addEventListener('click', async function (e) {
 var addService = e.target.closest ? e.target.closest('[data-add-service]') : null;
 
 if (addService) {
   e.preventDefault();
   addToCart(addService.getAttribute('data-add-service'));
   window.location.hash = 'cart';
-  return;
-}
+  return;}
+ 
+var removeCart = e.target.closest ? e.target.closest('[data-remove-cart]') : null;
+if (removeCart) {
+  e.preventDefault();
+  var cartItemId = removeCart.getAttribute('data-remove-cart');
+  try {
+    var response = await fetch(CLIENT_API + '/cart/' + encodeURIComponent(cartItemId), {
+      method: 'DELETE',
+      credentials: 'include',
+      headers: {
+        'X-ARCH-CSRF': '1'
+      }
+    });
+
+    var data = await response.json();
+    if (!response.ok) {
+      throw new Error(data.error || 'Could not remove this service.'); }
+
+    renderCart();
+
+  } catch (error) {
+    console.error('Remove cart item error:', error);
+    alert(error.message || 'Unable to remove this service. Please try again.');
+  }
+  return;}
  
 var f = e.target.closest ? e.target.closest('[data-filter]') : null;
 if (f) { setGroup(f.getAttribute('data-filter'), true); return; }
