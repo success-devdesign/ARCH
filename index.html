@@ -1134,9 +1134,27 @@ textarea.fi{height:auto;min-height:140px;padding:14px 16px;resize:vertical}
 <a class="nl" href="#work" data-nav="work">Work</a>
 <a class="nl" href="#process" data-nav="process">Process</a>
 <a class="nl" href="#about" data-nav="about">About</a>
+
 <a class="nl" href="#journal" data-nav="journal">Journal</a>
-<a class="btn btn-line" href="#login" data-nav="login" id="client-login-nav">Client Login</a>
- <a class="btn btn-line" href="#book">Book a Strategy Call</a>
+
+<a class="nl" href="#cart" data-nav="cart" id="cart-nav">Cart</a>
+
+<a class="btn btn-line" href="#login" data-nav="login"
+   id="client-login-nav"
+   aria-label="Client account"
+   title="Client account"
+   style="width:42px;height:42px;padding:0;border-radius:50%;display:inline-flex;align-items:center;justify-content:center">
+  <svg width="21" height="21" viewBox="0 0 24 24" fill="none"
+       stroke="currentColor" stroke-width="1.7"
+       stroke-linecap="round" stroke-linejoin="round"
+       aria-hidden="true">
+    <circle cx="12" cy="8" r="4"/>
+    <path d="M4 21a8 8 0 0 1 16 0"/>
+  </svg>
+</a>
+
+<a class="btn btn-line" href="#book">Book a Strategy Call</a>
+
 </nav>
 </div>
 </header>
@@ -2492,40 +2510,72 @@ $('burger').setAttribute('aria-expanded', 'false');
 }
 
 function route() {
-var h = (location.hash || '').replace(/^#/, '');
-var sv = SVC_BY_SLUG[h] || null;
-var navKey = h;
-if (sv) { h = 'service'; navKey = 'services'; }
-else if (VIEWS.indexOf(h) < 0) { h = 'home'; navKey = 'home'; }
-current = h;
-if (h === 'dashboard') {
-  loadClientDashboard();}
- 
-if (h === 'cart') {
-  renderCart();
-}
-if (h === 'checkout') {
-  renderCheckout();}
- 
-VIEWS.concat(['service']).forEach(function (v) { $('v-' + v).hidden = (v !== h); });
-if (sv) { renderDetail(sv); }
-Array.prototype.forEach.call(document.querySelectorAll('[data-nav]'), function (a) {
-if (a.getAttribute('data-nav') === navKey) { a.setAttribute('aria-current', 'page'); } else { a.removeAttribute('aria-current'); }
-});
-var c = CTA[h === 'service' ? 'services' : h];
-$('cta').hidden = !c;
-if (c) {
-$('cta-h').textContent = c.h;
-$('cta-p').textContent = c.p;
-$('cta-a').textContent = c.a; $('cta-a').setAttribute('href', c.ah);
-$('cta-b').textContent = c.b; $('cta-b').setAttribute('href', c.bh);
-}
-closeMenu();
-window.scrollTo(0, 0);
-if ((h === 'services') && pendingGroup) {
-var g = pendingGroup; pendingGroup = null;
-setTimeout(function () { setGroup(g, true); }, 0);
-}
+  var h = (location.hash || '').replace(/^#/, '');
+  var sv = SVC_BY_SLUG[h] || null;
+  var navKey = h;
+
+  if (sv) {
+    h = 'service';
+    navKey = 'services';
+  } else if (VIEWS.indexOf(h) < 0) {
+    h = 'home';
+    navKey = 'home';
+  }
+
+  current = h;
+
+  // Show the correct page first.
+  VIEWS.concat(['service']).forEach(function (v) {
+    $('v-' + v).hidden = (v !== h);
+  });
+
+  // Load page content after showing the page.
+  if (sv) {
+    renderDetail(sv);
+  }
+
+  if (h === 'dashboard') {
+    loadClientDashboard();
+  }
+
+  if (h === 'cart') {
+    renderCart();
+  }
+
+  if (h === 'checkout') {
+    renderCheckout();
+  }
+
+  Array.prototype.forEach.call(document.querySelectorAll('[data-nav]'), function (a) {
+    if (a.getAttribute('data-nav') === navKey) {
+      a.setAttribute('aria-current', 'page');
+    } else {
+      a.removeAttribute('aria-current');
+    }
+  });
+
+  var c = CTA[h === 'service' ? 'services' : h];
+  $('cta').hidden = !c;
+
+  if (c) {
+    $('cta-h').textContent = c.h;
+    $('cta-p').textContent = c.p;
+    $('cta-a').textContent = c.a;
+    $('cta-a').setAttribute('href', c.ah);
+    $('cta-b').textContent = c.b;
+    $('cta-b').setAttribute('href', c.bh);
+  }
+
+  closeMenu();
+  window.scrollTo(0, 0);
+
+  if (h === 'services' && pendingGroup) {
+    var g = pendingGroup;
+    pendingGroup = null;
+    setTimeout(function () {
+      setGroup(g, true);
+    }, 0);
+  }
 }
 
 renderCats();
