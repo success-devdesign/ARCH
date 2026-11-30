@@ -2354,21 +2354,46 @@ async function renderCart() {
   }
 }
  
-function renderCheckout() {
-  var cart = getCart();
+async function renderCheckout() {
   var el = $('checkout-summary');
+  el.innerHTML = '<p>Loading your selected services...</p>';
 
-  if (!cart.length) {
-    el.innerHTML = '<p>Your cart is empty. <a href="#services">Choose a service</a> first.</p>';
-    return;
+  try {
+    var response = await fetch(CLIENT_API + '/cart', {
+      credentials: 'include'
+    });
+
+    if (response.status === 401) {
+      window.location.hash = 'login';
+      return;
+    }
+
+    var data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || 'Could not load your services.');
+    }
+
+    var items = data.items || [];
+
+    if (!items.length) {
+      el.innerHTML = '<p>Your cart is empty. <a href="#services">Choose a service</a> first.</p>';
+      return;
+    }
+
+    el.innerHTML = '<h2>Your selected services</h2>' +
+      items.map(function (item) {
+        return '<div style="padding:12px 0;border-bottom:1px solid #ddd">' +
+          '<strong>' + esc(item.name) + '</strong>' +
+          '<p>Custom quote — pricing will be confirmed by ARCH.</p>' +
+          '</div>';
+      }).join('');
+
+  } catch (error) {
+    console.error('Checkout summary error:', error);
+    el.innerHTML = '<p>Unable to load your selected services. Please try again.</p>';
   }
-
-  el.innerHTML = '<h2>Your selected services</h2>' + cart.map(function (slug) {
-    var s = SVC_BY_SLUG[slug];
-    return s ? '<p><strong>' + esc(s.name) + '</strong> — Custom quote</p>' : '';
-  }).join('');
 }
-
 function adminBox() {
 return '<div class="tx"><h3>Not sure this is the right choice?</h3><p>Don&rsquo;t know if this is the right choice? Call an admin and we&rsquo;ll help you pick the service that fits your store.</p><span class="ph2">Admins are available Monday to Friday, 9:00 AM to 5:00 PM Central Time.</span></div><a class="btn btn-gold" href="#book">Call an Admin</a>';
 }
