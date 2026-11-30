@@ -2290,6 +2290,7 @@ function getCart() {
   }
 }
 
+
 async function addToCart(slug) {
   var backendSlug = slug.replace(/^service-/, '');
   var serviceId = SERVICE_IDS[backendSlug];
@@ -2312,9 +2313,17 @@ async function addToCart(slug) {
       })
     });
 
+    // Guest: save the service locally instead of forcing login.
     if (response.status === 401) {
-      localStorage.setItem('arch_pending_service', slug);
-      window.location.hash = 'login';
+      var guestCart = getCart();
+
+      if (guestCart.indexOf(slug) === -1) {
+        guestCart.push(slug);
+      }
+
+      localStorage.setItem('arch_service_cart', JSON.stringify(guestCart));
+
+      window.location.hash = 'cart';
       return;
     }
 
@@ -2341,8 +2350,28 @@ async function renderCart() {
       credentials: 'include'
     });
 
+    var items = [];
+
+    // Guest visitor: load services from localStorage.
     if (response.status === 401) {
-      window.location.hash = 'login';
+      var guestCart = getCart();
+
+      items = guestCart.map(function (slug) {
+        var service = SVC_BY_SLUG[slug];
+
+        if (!service) return null;
+
+        return {
+          id: slug,
+          name: service.name || service.title || slug,
+          description: service.description || '',
+          category: service.cat && service.cat.name
+            ? service.cat.name
+            : 'Service'
+        };
+      }).filter(Boolean);
+
+      renderGuestCartItems(el, items);
       return;
     }
 
@@ -2352,7 +2381,7 @@ async function renderCart() {
       throw new Error(data.error || 'Could not load your cart.');
     }
 
-    var items = data.items || [];
+    items = data.items || [];
 
     if (!items.length) {
       el.innerHTML = '<p>Your cart is empty. Please choose a service first.</p>';
@@ -2374,6 +2403,22 @@ async function renderCart() {
     el.innerHTML = '<p>Unable to load your cart. Please refresh and try again.</p>';
   }
 }
+
+function renderGuestCartItems(el, items) {
+  if (!items.length) {
+    el.innerHTML = '<p>Your cart is empty. Please choose a service first.</p>';
+    return;
+  }
+
+  el.innerHTML = items.map(function (item) {
+    return '<div style="padding:18px 0;border-bottom:1px solid #ddd">' +
+      '<h3>' + esc(item.name) + '</h3>' +
+      '<p>' + esc(item.description) + '</p>' +
+      '<p><strong>Category:</strong> ' + esc(item.category) + '</p>' +
+      '<p><strong>Price:</strong> Custom quote</p>' +
+      '<button type="button" class="btn btn-line" data-remove-guest-cart="' + esc(item.id) + '">Remove</button>' +
+      '</div>';
+  }).join('');}
  
 async function renderCheckout() {
   var el = $('checkout-summary');
@@ -2599,6 +2644,26 @@ document.addEventListener('click', async function (e) {
     return;
   }
 
+  var removeGuestCart = e.target.closest
+    ? e.target.closest('[data-remove-guest-cart]')
+    : null;
+
+  if (removeGuestCart) {
+    e.preventDefault();
+
+    var guestSlug = removeGuestCart.getAttribute('data-remove-guest-cart');
+    var guestCart = getCart();
+
+    guestCart = guestCart.filter(function (slug) {
+      return slug !== guestSlug;
+    });
+
+    localStorage.setItem('arch_service_cart', JSON.stringify(guestCart));
+
+    await renderCart();
+    return;
+  }
+ 
   var removeCart = e.target.closest
     ? e.target.closest('[data-remove-cart]')
     : null;
