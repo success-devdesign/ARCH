@@ -2626,6 +2626,66 @@ $('nl-note').hidden = false;
 });
 
 var CLIENT_API = 'https://api.archecommerce.online/api/client';
+
+$('quote-form').addEventListener('submit', async function (e) {
+  e.preventDefault();
+
+  var note = $('quote-note');
+  var button = this.querySelector('button[type="submit"]');
+
+  note.hidden = false;
+  note.textContent = 'Submitting your service request...';
+
+  button.disabled = true;
+  button.textContent = 'Submitting...';
+
+  try {
+    var response = await fetch(CLIENT_API + '/cart/checkout', {
+      method: 'POST',
+      credentials: 'include',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-ARCH-CSRF': '1'
+      },
+      body: JSON.stringify({
+        store_url: $('quote-store').value.trim(),
+        project_details: $('quote-message').value.trim()
+      })
+    });
+
+    var data = await response.json();
+
+    if (response.status === 401) {
+      window.location.hash = 'login';
+      return;
+    }
+
+    if (!response.ok) {
+      throw new Error(data.message || data.error || 'Unable to submit your request.');
+    }
+
+    note.textContent = data.message;
+    note.hidden = false;
+
+    $('checkout-summary').innerHTML =
+      '<h2>Request received!</h2>' +
+      '<p>Your service request has been successfully submitted to ARCH.</p>' +
+      '<p>Our team will review your request and confirm pricing before payment.</p>' +
+      '<a href="#dashboard" class="btn btn-gold">Go to Client Dashboard</a>';
+
+    this.reset();
+
+  } catch (error) {
+    console.error('Quote submission error:', error);
+    note.textContent = error.message || 'Something went wrong. Please try again.';
+    note.hidden = false;
+
+  } finally {
+    button.disabled = false;
+    button.textContent = 'Submit quote request';
+  }
+});
+ 
 $('client-register-form').addEventListener('submit', async function (e) {
   e.preventDefault();
 
