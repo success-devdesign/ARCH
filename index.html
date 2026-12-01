@@ -2200,14 +2200,26 @@ var GROUPS = [
 ] }
 ];
 
+
 var TILES = [
-['Fashion & Apparel', 'Concept: fashion storefront', 'A premium redesign of a clothing store with clearer navigation and stronger product pages.', 'Store Design & UX · Conversion Optimization', 'Conversion rate'],
-['Beauty & Skincare', 'Concept: skincare brand', 'Welcome and post-purchase emails plus bundles for a store that wants more repeat orders.', 'Email Marketing · Product Merchandising', 'Repeat purchase rate'],
-['Electronics', 'Concept: electronics store', 'Faster pages and a simpler checkout for a store with a large catalogue.', 'Speed & Technical · Checkout & Cart', 'Page speed'],
-['Home & Living', 'Concept: home goods store', 'Collection structure and search optimisation for a store with many product categories.', 'Ecommerce SEO · Store Design', 'Organic traffic'],
-['Health & Fitness', 'Concept: fitness brand', 'Subscriptions and rewards for a store selling products customers buy again and again.', 'Subscriptions · Loyalty Programs', 'Order value'],
-['Lifestyle Brands', 'Concept: lifestyle brand', 'Meta ads and creative for a new store that is looking for its first customers.', 'Meta Ads · Performance Creative', 'Cost to win a customer']
+  [
+    'Beauty & Skincare',
+    'Katrine Marso',
+    'A complete ecommerce project delivered by ARCH, covering Shopify store design and development, marketing, conversion optimization and ongoing store management.',
+    'Shopify Design & Development · Marketing · Optimization · Management',
+    'Full-service ecommerce transformation',
+    'assets/katrine-marso-home.png.webp',
+    'https://www.katrinemarso.com/',
+    'real'
+  ],
+  ['Fashion & Apparel', 'Concept: fashion storefront', 'A premium redesign of a clothing store with clearer navigation and stronger product pages.', 'Store Design & UX · Conversion Optimization', 'Conversion rate'],
+  ['Beauty & Skincare', 'Concept: skincare brand', 'Welcome and post-purchase emails plus bundles for a store that wants more repeat orders.', 'Email Marketing · Product Merchandising', 'Repeat purchase rate'],
+  ['Electronics', 'Concept: electronics store', 'Faster pages and a simpler checkout for a store with a large catalogue.', 'Speed & Technical · Checkout & Cart', 'Page speed'],
+  ['Home & Living', 'Concept: home goods store', 'Collection structure and search optimisation for a store with many product categories.', 'Ecommerce SEO · Store Design', 'Organic traffic'],
+  ['Health & Fitness', 'Concept: fitness brand', 'Subscriptions and rewards for a store selling products customers buy again and again.', 'Subscriptions · Loyalty Programs', 'Order value'],
+  ['Lifestyle Brands', 'Concept: lifestyle brand', 'Meta ads and creative for a new store that is looking for its first customers.', 'Meta Ads · Performance Creative', 'Cost to win a customer']
 ];
+
 
 var POSTS = [
 ['Conversion', 'Where shoppers drop out of your checkout', 'A walk through shipping and payment transparency, cart drawers, express checkout and abandoned-checkout recovery.'],
@@ -2813,14 +2825,40 @@ h += '<section class="bg-pale sec-sm"><div class="wrap"><div class="admin">' + a
 $('svc-detail').innerHTML = h;
 }
 
+
 function renderTiles() {
-var h = '';
-TILES.forEach(function (t) {
-h += '<article class="tile"><div class="shot"><div class="fr"><div class="nv"><i></i><i></i></div><div class="hr"><i></i></div><div class="pr"><i></i><i></i><i></i></div></div></div>';
-h += '<div class="stack" style="gap:10px"><div class="eb">' + esc(t[0]) + '</div><h3>' + esc(t[1]) + '</h3><p style="font-size:16px;color:var(--muted)">' + esc(t[2]) + '</p><p style="font-size:14px">' + esc(t[3]) + '</p>';
-h += '<div class="res"><b>Concept</b><span>Metric it targets: ' + esc(t[4]).toLowerCase() + '. Not a client result.</span></div></div></article>';
-});
-$('tiles').innerHTML = h;
+  var h = '';
+
+  TILES.forEach(function (t) {
+    var isReal = t[7] === 'real';
+
+    h += '<article class="tile' + (isReal ? ' tile-real' : '') + '">';
+
+    if (isReal && t[5]) {
+      h += '<div class="shot real-shot">';
+      h += '<img src="' + esc(t[5]) + '" alt="' + esc(t[1]) + ' Shopify storefront" loading="lazy">';
+      h += '</div>';
+    } else {
+      h += '<div class="shot"><div class="fr"><div class="nv"><i></i><i></i></div><div class="hr"><i></i></div><div class="pr"><i></i><i></i><i></i></div></div></div>';
+    }
+
+    h += '<div class="stack" style="gap:10px">';
+    h += '<div class="eb">' + esc(t[0]) + '</div>';
+    h += '<h3>' + esc(t[1]) + '</h3>';
+    h += '<p style="font-size:16px;color:var(--muted)">' + esc(t[2]) + '</p>';
+    h += '<p style="font-size:14px">' + esc(t[3]) + '</p>';
+
+    if (isReal) {
+      h += '<div class="res"><b>Completed ARCH Project</b><span>Full-service ecommerce design, marketing, optimization and management.</span></div>';
+      h += '<a class="btn btn-gold" href="' + esc(t[6]) + '" target="_blank" rel="noopener noreferrer">Visit Live Store ↗</a>';
+    } else {
+      h += '<div class="res"><b>Concept</b><span>Metric it targets: ' + esc(t[4]).toLowerCase() + '. Not a client result.</span></div>';
+    }
+
+    h += '</div></article>';
+  });
+
+  $('tiles').innerHTML = h;
 }
 
 function renderPosts() {
