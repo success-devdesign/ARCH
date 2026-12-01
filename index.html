@@ -2252,18 +2252,33 @@ c.items = c.ids.map(function (n) {
 var it = byNum[n];
 var slug = 'service-' + it[1].toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60).replace(/-+$/, '');
 var inc = it[3].replace(/\.$/, '').split(', ').map(function (x) { return x.charAt(0).toUpperCase() + x.slice(1); });
-var pkg = n === '02' ? {
-  price: 1500,
-  priceType: 'one-time',
-  inc: [
-    'Theme-based Shopify storefront customization',
-    'Mobile-first layout adjustments',
-    'Navigation and collection organization',
-    'Up to 5 key page templates',
-    'Basic product-page improvements',
-    'Two revision rounds'
-  ]
-} : null;
+ 
+var PACKAGES = {
+  '02': {
+    price: 1500,
+    priceType: 'one-time',
+    inc: [
+      'Theme-based Shopify storefront customization',
+      'Mobile-first layout adjustments',
+      'Navigation and collection organization',
+      'Up to 5 key page templates',
+      'Basic product-page improvements',
+      'Two revision rounds'
+    ]
+  },
+  '05': {
+    price: 500,
+    priceType: 'one-time',
+    inc: [
+      'One upsell or cross-sell solution',
+      'Organization of up to 3 product collections',
+      'Product recommendation configuration',
+      'Basic offer and bundle presentation'
+    ]
+  }
+};
+
+var pkg = PACKAGES[n] || null;
 
 var o = {
   n: n,
