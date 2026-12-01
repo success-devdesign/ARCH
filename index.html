@@ -2365,7 +2365,20 @@ async function addToCart(slug) {
     alert(error.message || 'Something went wrong. Please try again.');
   }
 }
+ 
+function getCartPrice(item) {
+  var service = SVC_BY_SLUG[item.slug || item.service_slug];
 
+  if (!service) {
+    service = SVC.find(function (s) {
+      return s.name === item.name;
+    });
+ }
+
+  return service && service.price
+    ? 'From $' + service.price.toLocaleString('en-US') + ' USD'
+    : 'Custom quote';}
+ 
 async function renderCart() {
   var el = $('cart-items');
   el.innerHTML = '<p>Loading your cart...</p>';
@@ -2418,8 +2431,8 @@ async function renderCart() {
         '<h3>' + esc(item.name) + '</h3>' +
         '<p>' + esc(item.description || '') + '</p>' +
         '<p><strong>Category:</strong> ' + esc(item.category || 'Service') + '</p>' +
-        '<p><strong>Price:</strong> Custom quote</p>' +
-        '<button type="button" class="btn btn-line" data-remove-cart="' + esc(item.id) + '">Remove</button>' +
+'<p><strong>Price:</strong> ' + esc(getCartPrice(item)) + '</p>' +
+  '<button type="button" class="btn btn-line" data-remove-cart="' + esc(item.id) + '">Remove</button>' +
         '</div>';
     }).join('');
 
@@ -2440,7 +2453,7 @@ function renderGuestCartItems(el, items) {
       '<h3>' + esc(item.name) + '</h3>' +
       '<p>' + esc(item.description) + '</p>' +
       '<p><strong>Category:</strong> ' + esc(item.category) + '</p>' +
-      '<p><strong>Price:</strong> Custom quote</p>' +
+     '<p><strong>Price:</strong> ' + esc(getCartPrice(item)) + '</p>' +
       '<button type="button" class="btn btn-line" data-remove-guest-cart="' + esc(item.id) + '">Remove</button>' +
       '</div>';
   }).join('');}
