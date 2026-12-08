@@ -3620,6 +3620,7 @@ $('nl-note').hidden = false;
 
 var CLIENT_API = 'https://api.archecommerce.online/api/client';
 
+
 $('quote-form').addEventListener('submit', async function (e) {
   e.preventDefault();
 
@@ -3627,10 +3628,10 @@ $('quote-form').addEventListener('submit', async function (e) {
   var button = this.querySelector('button[type="submit"]');
 
   note.hidden = false;
-  note.textContent = 'Submitting your service request...';
+  note.textContent = 'Preparing your secure payment...';
 
   button.disabled = true;
-  button.textContent = 'Submitting...';
+  button.textContent = 'Preparing payment...';
 
   try {
     var response = await fetch(CLIENT_API + '/cart/checkout', {
@@ -3654,30 +3655,41 @@ $('quote-form').addEventListener('submit', async function (e) {
     }
 
     if (!response.ok) {
-      throw new Error(data.message || data.error || 'Unable to submit your request.');
+      throw new Error(
+        data.message || data.error || 'Unable to prepare your payment.'
+      );
     }
 
-    note.textContent = data.message;
-    note.hidden = false;
+    if (!data.payment_url) {
+      throw new Error('Payment link was not returned. Please try again.');
+    }
+
+    note.textContent = 'Your checkout is ready. Redirecting to Flutterwave...';
 
     $('checkout-summary').innerHTML =
-      '<h2>Request received!</h2>' +
-      '<p>Your service request has been successfully submitted to ARCH.</p>' +
-      '<p>Our team will review your request and confirm pricing before payment.</p>' +
-      '<a href="#dashboard" class="btn btn-gold">Go to Client Dashboard</a>';
+      '<h2>Checkout ready!</h2>' +
+      '<p>Your invoice <strong>' + data.invoice_number + '</strong> has been created.</p>' +
+      '<p>Amount: <strong>$' +
+      (Number(data.total_cents) / 100).toLocaleString('en-US', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      }) +
+      '</strong></p>' +
+      '<p>Redirecting you to our secure payment gateway...</p>';
 
-    this.reset();
+    window.location.assign(data.payment_url);
 
   } catch (error) {
-    console.error('Quote submission error:', error);
+    console.error('Checkout error:', error);
+
     note.textContent = error.message || 'Something went wrong. Please try again.';
     note.hidden = false;
 
-  } finally {
     button.disabled = false;
-    button.textContent = 'Submit quote request';
+    button.textContent = 'Pay Now →';
   }
 });
+
  
 $('client-register-form').addEventListener('submit', async function (e) {
   e.preventDefault();
