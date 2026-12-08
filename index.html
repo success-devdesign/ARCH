@@ -3191,17 +3191,24 @@ async function renderCart() {
 
         if (!service) return null;
 
-        return {
-          id: slug,
-          name: service.name || service.title || slug,
-          description: service.description || '',
-          category: service.cat && service.cat.name
-            ? service.cat.name
-            : 'Service',
-          price_cents: service.price_cents,
-          price_type: service.price_type
-        };
-      }).filter(Boolean);
+      
+return {
+  id: slug,
+  slug: service.slug,
+  name: service.name || service.title || slug,
+  description: service.description || service.desc || '',
+  category: service.cat && service.cat.name
+    ? service.cat.name
+    : 'Service',
+  price_cents: service.price != null ? service.price * 100 : null,
+  price_type: {
+    'one-time': 'one_time',
+    'monthly': 'monthly',
+    'per-campaign': 'per_campaign'
+  }[service.priceType] || null
+};
+
+  }).filter(Boolean);
 
       renderGuestCartItems(el, guestItems);
       return;
@@ -3464,11 +3471,16 @@ async function renderCheckout() {
 
         if (!service) return null;
 
-        return {
-          name: service.name || service.title || slug,
-          price_cents: service.price_cents,
-          price_type: service.price_type
-        };
+       
+return {
+  name: service.name || service.title || slug,
+  description: service.description || service.desc || '',
+  price_cents: service.price != null ? service.price * 100 : null,
+  price_type: {
+    'one-time': 'one_time',
+    'monthly': 'monthly',
+    'per-campaign': 'per_campaign'
+  }[service.priceType] || null};
       }).filter(Boolean);
 
       if (!items.length) {
