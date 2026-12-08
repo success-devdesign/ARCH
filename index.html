@@ -3685,13 +3685,24 @@ $('dash-project-progress').textContent = averageProgress + '%';
         }).join('')
       : 'No updates yet.';
 
-    var invoiceHtml = data.invoices.map(function (item) {
-      return '<div style="padding:12px 0;border-bottom:1px solid rgba(0,0,0,.1)">' +
-        '<strong>Invoice ' + esc(item.number || '') + '</strong>' +
-        '<p style="margin:6px 0 0">' + esc(item.description || '') + '</p>' +
-        '<p style="margin:6px 0 0">Status: ' + esc(item.effective_status || 'Pending') + '</p>' +
-      '</div>';
-    }).join('');
+  var invoiceHtml = data.invoices.map(function (item) {
+  var balance = Number(item.balance_cents || 0);
+  var canPay = balance > 0 &&
+    !['void', 'draft', 'paid'].includes(item.effective_status);
+
+  return '<div style="padding:12px 0;border-bottom:1px solid rgba(0,0,0,.1)">' +
+    '<strong>Invoice ' + esc(item.number || '') + '</strong>' +
+    '<p style="margin:6px 0 0">' + esc(item.description || '') + '</p>' +
+    '<p style="margin:6px 0 0">Status: ' + esc(item.effective_status || 'Pending') + '</p>' +
+    '<p style="margin:6px 0 0">Outstanding: ' +
+      esc(item.currency || 'USD') + ' ' + (balance / 100).toFixed(2) +
+    '</p>' +
+    (canPay
+      ? '<button type="button" class="btn btn-gold" data-pay-invoice="' +
+          esc(item.id) + '" style="margin-top:10px">Pay Invoice</button>'
+      : '') +
+  '</div>';
+}).join('');
 
    var orderHtml = (data.orders || []).map(function (item) {
   var orderDate = item.created_at
@@ -3752,6 +3763,44 @@ try {
     messagesBox.textContent = 'Unable to load messages.';
   }
 }
+ document.addEventListener('click', async function (event) {
+  var button = event.target.closest('[data-pay-invoice]');
+  if (!button) return;
+
+  var invoiceId = button.getAttribute('data-pay-invoice');
+  if (!invoiceId) return;
+
+  button.disabled = true;
+  button.textContent = 'Preparing payment...';
+
+  try {
+    var response = await fetch(
+      CLIENT_API + '/invoices/' + encodeURIComponent(invoiceId) + '/flutterwave-payment-link',
+      {
+        method: 'POST',
+        credentials: 'include',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-ARCH-CSRF': '1'
+        },
+        body: JSON.stringify({})
+      }
+    );
+
+    var result = await response.json();
+
+    if (!response.ok || !result.url) {
+      throw new Error(result.error || 'Unable to prepare payment.');
+    }
+
+    window.location.href = result.url;
+
+  } catch (error) {
+    alert(error.message || 'Unable to start payment. Please try again.');
+    button.disabled = false;
+    button.textContent = 'Pay Invoice';
+  }
+});
 
 $('client-logout').addEventListener('click', async function () {
   var button = $('client-logout');
