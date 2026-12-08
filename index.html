@@ -420,6 +420,8 @@
  ]
 }
 </script>
+
+ 
 <style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
 /* visual polish: editorial rhythm, luminous borders and image-forward cards */
 .sec-head{max-width:800px}
@@ -497,6 +499,185 @@ section.sec:nth-of-type(even){background-image:radial-gradient(ellipse 58% 60% a
   min-height: 100%;
   border: 0;
   background: #fff;
+}
+
+ 
+/* =================================
+   ARCH PREMIUM CHECKOUT EXPERIENCE
+================================= */
+
+.checkout-shell {
+  width: min(100% - 36px, 850px);
+  margin: 55px auto 90px;
+}
+
+.checkout-heading {
+  text-align: center;
+  max-width: 650px;
+  margin: 0 auto 38px;
+}
+
+.checkout-heading .eyr {
+  color: var(--gold, #c9a45c);
+  letter-spacing: 3px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.checkout-heading h2 {
+  font-size: clamp(30px, 5vw, 48px);
+  line-height: 1.12;
+  margin: 15px 0;
+  letter-spacing: -1.5px;
+}
+
+.checkout-heading p {
+  max-width: 570px;
+  margin: 0 auto;
+  line-height: 1.8;
+  opacity: .72;
+}
+
+.checkout-card {
+  position: relative;
+  padding: clamp(22px, 5vw, 48px);
+  border: 1px solid rgba(201,164,92,.25);
+  border-radius: 22px;
+  background: linear-gradient(
+    145deg,
+    rgba(255,255,255,.075),
+    rgba(255,255,255,.025)
+  );
+  box-shadow: 0 25px 80px rgba(0,0,0,.12);
+  backdrop-filter: blur(18px);
+}
+
+.checkout-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  padding-bottom: 25px;
+  margin-bottom: 28px;
+  border-bottom: 1px solid rgba(201,164,92,.18);
+}
+
+.checkout-label {
+  color: var(--gold, #c9a45c);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 2px;
+}
+
+.checkout-card-top h3 {
+  margin: 8px 0 0;
+  font-size: 23px;
+}
+
+.checkout-step {
+  color: var(--gold, #c9a45c);
+  font-size: 12px;
+  letter-spacing: 1px;
+  white-space: nowrap;
+}
+
+.checkout-form {
+  display: grid;
+  gap: 23px;
+}
+
+.checkout-field {
+  display: grid;
+  gap: 10px;
+}
+
+.checkout-field label {
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.checkout-field label span {
+  margin-left: 7px;
+  font-size: 9px;
+  letter-spacing: 1px;
+  opacity: .55;
+}
+
+.checkout-field input,
+.checkout-field textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 16px 17px;
+  border: 1px solid rgba(201,164,92,.22);
+  border-radius: 11px;
+  background: rgba(0,0,0,.13);
+  color: inherit;
+  font: inherit;
+  outline: none;
+  transition: border-color .25s, box-shadow .25s;
+}
+
+.checkout-field input:focus,
+.checkout-field textarea:focus {
+  border-color: var(--gold, #c9a45c);
+  box-shadow: 0 0 0 3px rgba(201,164,92,.10);
+}
+
+.checkout-field textarea {
+  resize: vertical;
+  min-height: 130px;
+  line-height: 1.7;
+}
+
+.checkout-field input::placeholder,
+.checkout-field textarea::placeholder {
+  opacity: .42;
+}
+
+.checkout-submit {
+  width: 100%;
+  min-height: 58px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  border-radius: 11px;
+  font-size: 14px;
+  font-weight: 750;
+  transition: transform .25s, box-shadow .25s;
+}
+
+.checkout-submit:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 30px rgba(201,164,92,.20);
+}
+
+.checkout-submit:disabled {
+  opacity: .65;
+  cursor: wait;
+  transform: none;
+}
+
+.checkout-trust {
+  text-align: center;
+  font-size: 11px;
+  line-height: 1.6;
+  opacity: .58;
+  margin: -8px 0 0;
+}
+
+@media (max-width: 600px) {
+  .checkout-shell {
+    margin: 35px auto 60px;
+  }
+
+  .checkout-card {
+    border-radius: 16px;
+  }
+
+  .checkout-card-top h3 {
+    font-size: 20px;
+  }
 }
 </style>
  
@@ -2117,7 +2298,6 @@ textarea.fi{height:auto;min-height:140px;padding:14px 16px;resize:vertical}
 
 <div class="checkout-shell">
   <div class="checkout-heading">
-    <span class="eyr">ARCH CLIENT EXPERIENCE</span>
     <h2>Let's build something exceptional.</h2>
     <p>
       Tell us about your project. Our team will review your requirements
