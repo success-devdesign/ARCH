@@ -2950,6 +2950,67 @@ function renderGuestCartItems(el, items) {
 
 async function renderCheckout() {
   var el = $('checkout-summary');
+
+  // Check whether the client has returned from Flutterwave.
+  var queryParams = new URLSearchParams(location.search);
+  var hashQuery = (location.hash.split('?')[1] || '');
+  var hashParams = new URLSearchParams(hashQuery);
+
+  var paymentStatus =
+    queryParams.get('status') || hashParams.get('status');
+
+  var transactionId =
+    queryParams.get('transaction_id') ||
+    hashParams.get('transaction_id');
+
+  if (paymentStatus || transactionId) {
+    if (paymentStatus !== 'successful' || !transactionId) {
+      el.innerHTML =
+        '<h2>Payment not completed</h2>' +
+        '<p>Your payment was not confirmed. You can return to your dashboard and try again.</p>' +
+        '<a href="#dashboard" class="btn btn-gold">Go to Dashboard</a>';
+      return;
+    }
+
+    el.innerHTML =
+      '<h2>Verifying your payment...</h2>' +
+      '<p>Please wait while ARCH confirms your transaction securely.</p>';
+
+    try {
+      var verifyResponse = await fetch(
+        CLIENT_API + '/invoices/verify-payment?transaction_id=' +
+          encodeURIComponent(transactionId),
+        {
+          method: 'GET',
+          credentials: 'include'
+        }
+      );
+
+      var verifyData = await verifyResponse.json();
+
+      if (!verifyResponse.ok || !verifyData.success) {
+        throw new Error(
+          verifyData.error || 'Payment verification could not be completed.'
+        );
+      }
+
+      el.innerHTML =
+        '<h2>Payment successful!</h2>' +
+        '<p>Your payment has been verified by ARCH. Thank you.</p>' +
+        '<a href="#dashboard" class="btn btn-gold">View Your Dashboard</a>';
+
+    } catch (error) {
+      console.error('Flutterwave verification error:', error);
+
+      el.innerHTML =
+        '<h2>Payment verification pending</h2>' +
+        '<p>We could not confirm your payment yet. Please check your dashboard shortly or contact ARCH support.</p>' +
+        '<a href="#dashboard" class="btn btn-gold">Go to Dashboard</a>';
+    }
+
+    return;
+  }
+
   el.innerHTML = '<p>Loading your selected services...</p>';
 
   try {
@@ -3151,8 +3212,8 @@ $('burger').setAttribute('aria-expanded', 'false');
 }
 
 function route() {
-  var h = (location.hash || '').replace(/^#/, '');
-  var sv = SVC_BY_SLUG[h] || null;
+var h = (location.hash || '').replace(/^#/, '').split('?')[0];
+ var sv = SVC_BY_SLUG[h] || null;
   var navKey = h;
 
   if (sv) {
