@@ -679,6 +679,18 @@ section.sec:nth-of-type(even){background-image:radial-gradient(ellipse 58% 60% a
     font-size: 20px;
   }
 }
+ .checkout-note {
+  padding: 14px 16px;
+  margin: 15px 0;
+  border: 1px solid rgba(201,164,92,.3);
+  border-radius: 10px;
+  line-height: 1.6;
+  font-size: 13px;
+  background: rgba(201,164,92,.08);
+}
+
+.checkout-note[hidden] {
+  display: none;}
 </style>
  
  <style>
@@ -2315,7 +2327,7 @@ textarea.fi{height:auto;min-height:140px;padding:14px 16px;resize:vertical}
     </div>
 
     <div id="checkout-summary"></div>
-
+<div id="quote-note" class="checkout-note" role="status" aria-live="polite" hidden></div>
     <form id="quote-form" class="checkout-form">
 
       <div class="checkout-field">
