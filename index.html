@@ -2114,29 +2114,58 @@ textarea.fi{height:auto;min-height:140px;padding:14px 16px;resize:vertical}
 <section class="bg-cream">
 <div class="wrap" style="padding-top:60px;padding-bottom:90px">
 <div class="eb eyr">NEXT STEP</div>
-<h1>Request a <em>quote.</em></h1>
-<p>Tell us how to reach you. Our team will review your selected service and contact you.</p>
 
-<div class="formbox" style="margin-top:30px">
-<div id="checkout-summary"></div>
+<div class="checkout-shell">
+  <div class="checkout-heading">
+    <span class="eyr">ARCH CLIENT EXPERIENCE</span>
+    <h2>Let's build something exceptional.</h2>
+    <p>
+      Tell us about your project. Our team will review your requirements
+      and prepare the next steps for your service.
+    </p>
+  </div>
 
+  <div class="checkout-card">
+    <div class="checkout-card-top">
+      <div>
+        <span class="checkout-label">PROJECT REQUEST</span>
+        <h3>Your project details</h3>
+      </div>
+      <span class="checkout-step">01 / 02</span>
+    </div>
 
-<form id="quote-form" style="margin-top:25px">
+    <div id="checkout-summary"></div>
 
-  <label for="quote-store">Shopify store URL (optional)</label>
-  <input id="quote-store" type="url" placeholder="https://yourstore.com">
+    <form id="quote-form" class="checkout-form">
 
-  <label for="quote-message">Tell us about your project (optional)</label>
-  <textarea id="quote-message" rows="4" placeholder="Describe what you need help with..."></textarea>
+      <div class="checkout-field">
+        <label for="quote-store">Shopify store URL <span>OPTIONAL</span></label>
+        <input
+          id="quote-store"
+          type="url"
+          placeholder="https://yourstore.com"
+        >
+      </div>
 
-  <button class="btn btn-gold" type="submit" style="margin-top:20px">
-    Submit quote request
-  </button>
+      <div class="checkout-field">
+        <label for="quote-message">Tell us about your project <span>OPTIONAL</span></label>
+        <textarea
+          id="quote-message"
+          rows="5"
+          placeholder="Describe your goals, challenges and what you would like ARCH to help you achieve..."
+        ></textarea>
+      </div>
 
-  <p id="quote-note" role="status" hidden></p>
+      <button class="btn btn-gold checkout-submit" type="submit">
+        Submit quote request
+        <span aria-hidden="true">→</span>
+      </button>
 
-</form>
-
+      <p class="checkout-trust">
+        Your project details are submitted securely to ARCH.
+      </p>
+    </form>
+  </div>
 </div>
 </div>
 </section>
