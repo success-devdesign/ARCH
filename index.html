@@ -3484,7 +3484,7 @@ return {
     'per-campaign': 'per_campaign'
   }[service.priceType] || null};
       }).filter(Boolean);
-
+console.log('ARCH CHECKOUT GUEST ITEMS:', items);
       if (!items.length) {
         el.innerHTML =
           '<h2>Your cart is empty</h2>' +
