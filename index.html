@@ -3097,18 +3097,96 @@ async function renderCart() {
   var el = $('cart-items');
   el.innerHTML = '<p>Loading your cart...</p>';
 
+  function formatUSD(cents) {
+    return new Intl.NumberFormat('en-US', {
+      style: 'currency',
+      currency: 'USD'
+    }).format(cents / 100);
+  }
+
+  function billingLabel(type) {
+    return {
+      one_time: 'One-time payment',
+      monthly: 'Monthly — first month payment',
+      per_campaign: 'Per campaign'
+    }[type] || 'Billing details unavailable';
+  }
+
+  function renderItems(items, guestMode) {
+    var totalCents = 0;
+    var allPricesValid = true;
+    var hasMonthly = false;
+
+    var html = items.map(function (item) {
+      var price = Number(item.price_cents);
+      var validPrice = Number.isSafeInteger(price) && price > 0;
+
+      if (validPrice) {
+        totalCents += price;
+      } else {
+        allPricesValid = false;
+      }
+
+      if (item.price_type === 'monthly') {
+        hasMonthly = true;
+      }
+
+      var removeButton = guestMode
+        ? '<button type="button" class="btn btn-line" data-remove-guest-cart="' + esc(item.id) + '">Remove</button>'
+        : '<button type="button" class="btn btn-line" data-remove-cart="' + esc(item.id) + '">Remove</button>';
+
+      return '<div style="padding:18px 0;border-bottom:1px solid var(--edge)">' +
+        '<div style="display:flex;justify-content:space-between;gap:15px;align-items:flex-start">' +
+          '<div>' +
+            '<h3>' + esc(item.name) + '</h3>' +
+            '<p>' + esc(item.description || '') + '</p>' +
+            '<p><strong>Category:</strong> ' + esc(item.category || 'Service') + '</p>' +
+            '<p style="font-size:13px;opacity:.7">' + esc(billingLabel(item.price_type)) + '</p>' +
+          '</div>' +
+          '<strong style="white-space:nowrap">' +
+            (validPrice ? formatUSD(price) : 'Price unavailable') +
+          '</strong>' +
+        '</div>' +
+        removeButton +
+      '</div>';
+    }).join('');
+
+    if (!Number.isSafeInteger(totalCents)) {
+      throw new Error('Your cart total is too large.');
+    }
+
+    html += '<div style="display:flex;justify-content:space-between;gap:15px;padding:22px 0;font-size:19px">' +
+      '<strong>Cart Total</strong>' +
+      '<strong>' + (allPricesValid ? formatUSD(totalCents) : 'Price unavailable') + '</strong>' +
+    '</div>';
+
+    if (hasMonthly) {
+      html += '<p style="font-size:13px;line-height:1.7;opacity:.75">' +
+        'Monthly services are charged for the first month at checkout. Automatic recurring billing is not currently enabled.' +
+      '</p>';
+    }
+
+    if (!allPricesValid) {
+      html += '<p style="font-size:13px">Some service prices are unavailable. Please contact ARCH before checkout.</p>';
+    }
+
+    html += '<div style="margin-top:20px">' +
+      '<a href="#checkout" class="btn btn-gold">Proceed to Checkout →</a>' +
+    '</div>';
+
+    return html;
+  }
+
   try {
     var response = await fetch(CLIENT_API + '/cart', {
       credentials: 'include'
     });
 
-    var items = [];
-
     // Guest visitor: load services from localStorage.
     if (response.status === 401) {
       var guestCart = getCart();
 
-      items = guestCart.map(function (slug) {
+      var guestItems = guestCart.map(function (slug) {
         var service = SVC_BY_SLUG[slug];
 
         if (!service) return null;
@@ -3119,11 +3197,13 @@ async function renderCart() {
           description: service.description || '',
           category: service.cat && service.cat.name
             ? service.cat.name
-            : 'Service'
+            : 'Service',
+          price_cents: service.price_cents,
+          price_type: service.price_type
         };
       }).filter(Boolean);
 
-      renderGuestCartItems(el, items);
+      renderGuestCartItems(el, guestItems);
       return;
     }
 
@@ -3133,22 +3213,17 @@ async function renderCart() {
       throw new Error(data.error || 'Could not load your cart.');
     }
 
-    items = data.items || [];
+    var items = data.items || [];
 
     if (!items.length) {
-      el.innerHTML = '<p>Your cart is empty. Please choose a service first.</p>';
+      el.innerHTML =
+        '<h3>Your cart is empty</h3>' +
+        '<p>Please choose a service first.</p>' +
+        '<a href="#services" class="btn btn-gold">Explore Services</a>';
       return;
     }
 
-    el.innerHTML = items.map(function (item) {
-      return '<div style="padding:18px 0;border-bottom:1px solid #ddd">' +
-        '<h3>' + esc(item.name) + '</h3>' +
-        '<p>' + esc(item.description || '') + '</p>' +
-        '<p><strong>Category:</strong> ' + esc(item.category || 'Service') + '</p>' +
-'<p><strong>Price:</strong> ' + esc(getCartPrice(item)) + '</p>' +
-  '<button type="button" class="btn btn-line" data-remove-cart="' + esc(item.id) + '">Remove</button>' +
-        '</div>';
-    }).join('');
+    el.innerHTML = renderItems(items, false);
 
   } catch (error) {
     console.error('Cart loading error:', error);
@@ -3158,20 +3233,81 @@ async function renderCart() {
 
 function renderGuestCartItems(el, items) {
   if (!items.length) {
-    el.innerHTML = '<p>Your cart is empty. Please choose a service first.</p>';
+    el.innerHTML =
+      '<h3>Your cart is empty</h3>' +
+      '<p>Please choose a service first.</p>' +
+      '<a href="#services" class="btn btn-gold">Explore Services</a>';
     return;
   }
 
-  el.innerHTML = items.map(function (item) {
-    return '<div style="padding:18px 0;border-bottom:1px solid #ddd">' +
-      '<h3>' + esc(item.name) + '</h3>' +
-      '<p>' + esc(item.description) + '</p>' +
-      '<p><strong>Category:</strong> ' + esc(item.category) + '</p>' +
-     '<p><strong>Price:</strong> ' + esc(getCartPrice(item)) + '</p>' +
+  function formatUSD(cents) {
+    return new Intl.NumberFormat('en-US', {
+      style: 'currency',
+      currency: 'USD'
+    }).format(cents / 100);
+  }
+
+  var totalCents = 0;
+  var allPricesValid = true;
+  var hasMonthly = false;
+
+  var html = items.map(function (item) {
+    var price = Number(item.price_cents);
+    var validPrice = Number.isSafeInteger(price) && price > 0;
+
+    if (validPrice) {
+      totalCents += price;
+    } else {
+      allPricesValid = false;
+    }
+
+    if (item.price_type === 'monthly') {
+      hasMonthly = true;
+    }
+
+    var billing = {
+      one_time: 'One-time payment',
+      monthly: 'Monthly — first month payment',
+      per_campaign: 'Per campaign'
+    }[item.price_type] || 'Billing details unavailable';
+
+    return '<div style="padding:18px 0;border-bottom:1px solid var(--edge)">' +
+      '<div style="display:flex;justify-content:space-between;gap:15px;align-items:flex-start">' +
+        '<div>' +
+          '<h3>' + esc(item.name) + '</h3>' +
+          '<p>' + esc(item.description || '') + '</p>' +
+          '<p><strong>Category:</strong> ' + esc(item.category || 'Service') + '</p>' +
+          '<p style="font-size:13px;opacity:.7">' + esc(billing) + '</p>' +
+        '</div>' +
+        '<strong style="white-space:nowrap">' +
+          (validPrice ? formatUSD(price) : 'Price unavailable') +
+        '</strong>' +
+      '</div>' +
       '<button type="button" class="btn btn-line" data-remove-guest-cart="' + esc(item.id) + '">Remove</button>' +
-      '</div>';
-  }).join('');}
- 
+    '</div>';
+  }).join('');
+
+  html += '<div style="display:flex;justify-content:space-between;gap:15px;padding:22px 0;font-size:19px">' +
+    '<strong>Cart Total</strong>' +
+    '<strong>' + (allPricesValid ? formatUSD(totalCents) : 'Price unavailable') + '</strong>' +
+  '</div>';
+
+  if (hasMonthly) {
+    html += '<p style="font-size:13px;line-height:1.7;opacity:.75">' +
+      'Monthly services are charged for the first month at checkout. Automatic recurring billing is not currently enabled.' +
+    '</p>';
+  }
+
+  if (!allPricesValid) {
+    html += '<p style="font-size:13px">Some service prices are unavailable. Please contact ARCH before checkout.</p>';
+  }
+
+  html += '<div style="margin-top:20px">' +
+    '<a href="#checkout" class="btn btn-gold">Proceed to Checkout →</a>' +
+  '</div>';
+
+  el.innerHTML = html;
+}
 
 async function renderCheckout() {
   var el = $('checkout-summary');
