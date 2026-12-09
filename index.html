@@ -4602,8 +4602,9 @@ function skey(dk, mins) { return dk + '-' + pad(Math.floor(mins / 60)) + pad(min
 var now = nowTz();
 var view = { y: now.y, m: now.m };
 var selDate = null, selSlot = null, done = null, errMsg = '', busy = false;
-var taken = {};
-var db = null, uid = null, isAdmin = false, live = false;
+var availability = {};
+var availabilityLoaded = false;
+var live = false;
 
 function slotsFor(y, m, d) {
 var dk = dkey(y, m, d), out = [];
