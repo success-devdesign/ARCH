@@ -4705,52 +4705,64 @@ book({ name: name, email: email, store: $('bk-url').value.trim(), topic: $('bk-t
 function fail(msg) { busy = false; errMsg = msg; renderSide(); }
 
 async function book(info) {
-if (!db) { fail('Live booking is not available in this view, so nothing was saved. Please use the <a class="lnk" href="#contact">contact form</a> instead.'); return; }
-busy = true; errMsg = ''; renderSide();
-var dk = selDate, mins = selSlot, key = skey(dk, mins), slotRef = db.doc('slots/' + key), wrote = false;
-try {
-var lease = await slotRef.acquire({ holder: uid || 'visitor', ttlMs: 10000 });
-if (!lease.acquired) { selSlot = null; fail('Someone else is booking that time right now. Please choose another.'); return; }
-var snap = await slotRef.get();
-if (snap.exists && snap.data() && snap.data().taken) { selSlot = null; fail('Sorry, that time was just booked. Please choose another.'); return; }
-await slotRef.set({ taken: true });
-wrote = true;
-var rec = { date: dk, mins: mins, name: info.name, email: info.email, store: info.store, topic: info.topic, notes: info.notes, created: Date.now() };
-var items = {}; items[key] = rec;
-var bref = db.doc('bookings/' + (uid || 'anon'));
-var bs = await bref.get();
-if (bs.exists) { await bref.update({ items: items }); } else { await bref.set({ items: items }); }
-busy = false; done = { date: dk, mins: mins, email: info.email }; render();
-} catch (err) {
-if (wrote) { try { await slotRef.delete(); } catch (e2) {} }
-selSlot = null;
-fail('We could not save your booking, so nothing was reserved. Booking needs a signed-in account with access to this page. You can use the <a class="lnk" href="#contact">contact form</a> instead.');
-}
-}
+  if (busy || !selDate || !selSlot) return;
 
-render();
+  busy = true;
+  errMsg = '';
+  renderSide();
 
-(async function () {
-if (!window.claude || !window.claude.use) { setLive('Live availability is not connected in this view.'); return; }
-try {
-var user = await claude.use('user');
-if (user) { try { uid = await user.id(); } catch (e) {} try { isAdmin = !!(await user.canEdit()); } catch (e) {} }
-db = await claude.use('db');
-} catch (e) { db = null; }
-if (!db) { setLive('Live availability is not connected for your account, so bookings cannot be saved here yet. Please use the contact form.'); return; }
-var timer = setTimeout(function () { setLive('Still loading the latest availability. Times shown may be out of date.'); }, 10000);
-try {
-db.collection('slots').onSnapshot(function (snap) {
-var t = {};
-snap.docs.forEach(function (d) { var v = d.data(); if (v && v.taken) { t[d.id] = true; } });
-taken = t;
-if (!snap.metadata.fromCache) { clearTimeout(timer); setLive(''); }
-renderCal();
-if (selDate && !selSlot && !done) { renderSide(); }
-}, function () { clearTimeout(timer); setLive('Could not load live availability right now. Times shown may be out of date.'); });
-} catch (e) { clearTimeout(timer); setLive('Could not load live availability right now.'); }
-})();
-})();
+  var button = $('bk-side').querySelector('button[type="submit"]');
+
+  try {
+    var hours = String(Math.floor(selSlot / 60)).padStart(2, '0');
+    var minutes = String(selSlot % 60).padStart(2, '0');
+    var time = hours + ':' + minutes;
+
+    var response = await fetch('https://api.archecommerce.online/api/bookings', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        name: info.name,
+        email: info.email,
+        store_url: info.store,
+        topic: info.topic,
+        notes: info.notes,
+        date: selDate,
+        time: time,
+        consent: true
+      })
+    });
+
+    var result = await response.json();
+
+    if (!response.ok) {
+      if (result.error === 'slot_unavailable' || result.error === 'slot_taken') {
+        throw new Error('Sorry, this time is no longer available. Please choose another time.');
+      }
+
+      throw new Error(
+        result.message || result.error || 'We could not submit your booking. Please try again.'
+      );
+    }
+
+    done = {
+      date: result.booking.date,
+      mins: selSlot,
+      email: info.email
+    };
+
+    render();
+
+  } catch (err) {
+    errMsg = err.message || 'Something went wrong. Please try again.';
+    renderSide();
+
+  } finally {
+    busy = false;
+  }
+}
 </script>
 
 <script>
