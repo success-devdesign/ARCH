@@ -4678,8 +4678,23 @@ el.textContent = msg || '';
 }
 $('bk-tz').textContent = 'Times are shown in ' + TZ_LABEL + '.';
 
-$('bk-prev').addEventListener('click', function () { view.m--; if (view.m < 0) { view.m = 11; view.y--; } renderCal(); });
-$('bk-next').addEventListener('click', function () { view.m++; if (view.m > 11) { view.m = 0; view.y++; } renderCal(); });
+$('bk-prev').addEventListener('click', function () {
+  view.m--;
+  if (view.m < 0) {
+    view.m = 11;
+    view.y--;
+  }
+  loadAvailability();
+});
+
+$('bk-next').addEventListener('click', function () {
+  view.m++;
+  if (view.m > 11) {
+    view.m = 0;
+    view.y++;
+  }
+  loadAvailability();
+});
 $('bk-days').addEventListener('click', function (e) {
 var b = e.target.closest ? e.target.closest('[data-date]') : null;
 if (!b || b.disabled) { return; }
@@ -4768,6 +4783,51 @@ async function book(info) {
     busy = false;
   }
 }
+ var availabilityRequest = 0;
+
+async function loadAvailability() {
+  var requestId = ++availabilityRequest;
+
+  var from = dkey(view.y, view.m, 1);
+  var lastDay = new Date(Date.UTC(view.y, view.m + 1, 0)).getUTCDate();
+  var to = dkey(view.y, view.m, lastDay);
+
+  setLive('Loading available times...');
+
+  try {
+    var response = await fetch(
+      'https://api.archecommerce.online/api/availability?from=' +
+      encodeURIComponent(from) +
+      '&to=' +
+      encodeURIComponent(to)
+    );
+
+    var result = await response.json();
+
+    if (!response.ok) {
+      throw new Error(result.error || 'Unable to load availability.');
+    }
+
+    if (requestId !== availabilityRequest) return;
+
+    availability = result.slots || {};
+
+    setLive('');
+    render();
+
+  } catch (err) {
+    if (requestId !== availabilityRequest) return;
+
+    availability = {};
+
+    setLive('We could not load available times. Please refresh the page and try again.');
+
+    render();
+  }
+}
+
+render();
+loadAvailability();
 </script>
 
 <script>
