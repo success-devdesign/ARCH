@@ -4607,15 +4607,19 @@ var availabilityLoaded = false;
 var live = false;
 
 function slotsFor(y, m, d) {
-var dk = dkey(y, m, d), out = [];
-var diff = dayNum(y, m, d) - dayNum(now.y, now.m, now.d);
-var wd = new Date(Date.UTC(y, m, d)).getUTCDay();
-if (OPEN_DAYS.indexOf(wd) < 0 || diff < 0 || diff > WINDOW_DAYS) { return out; }
-for (var t = START; t < END; t += STEP) {
-if (diff === 0 && t < now.mins + LEAD) { continue; }
-out.push({ mins: t, key: skey(dk, t), taken: !!taken[skey(dk, t)] });
-}
-return out;
+  var dk = dkey(y, m, d);
+  var times = availability[dk] || [];
+
+  return times.map(function (time) {
+    var parts = time.split(':');
+    var mins = (+parts[0] * 60) + (+parts[1]);
+
+    return {
+      mins: mins,
+      key: skey(dk, mins),
+      taken: false
+    };
+  });
 }
 
 function renderCal() {
