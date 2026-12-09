@@ -3850,10 +3850,57 @@ var open = $('menu').classList.toggle('open');
 $('burger').setAttribute('aria-expanded', open ? 'true' : 'false');
 });
 
-$('contact-form').addEventListener('submit', function (e) {
-e.preventDefault();
-$('contact-note').hidden = false;
+
+$('contact-form').addEventListener('submit', async function (e) {
+  e.preventDefault();
+
+  var form = this;
+  var note = $('contact-note');
+  var button = form.querySelector('button[type="submit"]');
+
+  note.hidden = false;
+  note.style.color = 'var(--text)';
+  note.textContent = 'Submitting your request...';
+
+  button.disabled = true;
+  button.textContent = 'Sending...';
+
+  try {
+    var response = await fetch('https://api.archecommerce.online/api/contact', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        name: $('f-name').value.trim(),
+        email: $('f-email').value.trim(),
+        store_url: $('f-url').value.trim(),
+        revenue: $('f-rev').value,
+        goal: $('f-goal').value,
+        message: $('f-msg').value.trim(),
+        consent: $('f-consent').checked
+      })
+    });
+
+    var result = await response.json();
+
+    if (!response.ok) {
+      throw new Error(
+        result.message || result.error || 'Unable to submit your request.'
+      );
+    }
+
+    note.textContent = 'Thank you! Your request has been received. Our team will contact you shortly.';
+    form.reset();
+
+  } catch (err) {
+    note.textContent = err.message || 'Something went wrong. Please try again.';
+  } finally {
+    button.disabled = false;
+    button.textContent = 'Send request';
+  }
 });
+ 
 $('nl-form').addEventListener('submit', function (e) {
 e.preventDefault();
 $('nl-note').hidden = false;
