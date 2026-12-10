@@ -1393,7 +1393,9 @@ textarea.fi{height:auto;min-height:140px;padding:14px 16px;resize:vertical}
 .bk-slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:10px;margin-top:18px}
 .bk-s{min-height:46px;background:rgba(4,30,23,.45);border:1px solid var(--edge2);color:var(--text);font:500 15px/1 var(--sans);cursor:pointer}
 .bk-s:hover:not(:disabled){background:rgba(91,227,158,.16);border-color:var(--mint)}
-.bk-s:disabled{opacity:.4;text-decoration:line-through;cursor:default;border-color:var(--line)}
+.bk-s:disabled,
+.bk-s.taken {opacity: .35; color: var(--muted); text-decoration: line-through; cursor: not-allowed; border-color: var(--line); background: rgba(0,0,0,.12);
+ pointer-events: none;}
 .bk-form{display:flex;flex-direction:column;gap:16px;margin-top:18px}
 .bk-form .fld{display:flex;flex-direction:column;gap:6px}
 .bk-chosen{padding:12px 14px;border:1px solid var(--edge2);background:rgba(91,227,158,.08);color:var(--text);font-size:16px}
@@ -4662,7 +4664,9 @@ h += '<div class="btns"><button class="btn btn-gold" type="submit"' + (busy ? ' 
 var a = selDate.split('-');
 var sl = slotsFor(+a[0], +a[1] - 1, +a[2]);
 h = '<h3>' + esc(fmtDate(selDate)) + '</h3><p class="note">Choose a time. All times are ' + esc(TZ_LABEL) + '. Crossed-out times are already booked.</p><div class="bk-slots">';
-sl.forEach(function (x) { h += '<button type="button" class="bk-s" data-slot="' + x.mins + '"' + (x.taken ? ' disabled' : '') + '>' + fmtTime(x.mins) + '</button>'; });
+sl.forEach(function (x) {
+  h += '<button type="button" class="bk-s' + (x.taken ? ' taken' : '') + '" data-slot="' + x.mins + '"' + (x.taken ? ' disabled aria-label="' + fmtTime(x.mins) + ', already booked"' : '') + '>' + fmtTime(x.mins) + '</button>';
+});
 h += '</div>';
 } else {
 h = '<h3>Choose a day</h3><p style="font-size:17px">Pick a day on the calendar to see the times that are free. Calls run Monday to Friday, 9:00 AM to 5:00 PM ' + esc(TZ_LABEL) + '.</p>';
