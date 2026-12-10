@@ -4610,14 +4610,15 @@ function slotsFor(y, m, d) {
   var dk = dkey(y, m, d);
   var times = availability[dk] || [];
 
-  return times.map(function (time) {
+  return times.map(function (slot) {
+    var time = typeof slot === 'string' ? slot : slot.time;
     var parts = time.split(':');
     var mins = (+parts[0] * 60) + (+parts[1]);
 
     return {
       mins: mins,
       key: skey(dk, mins),
-      taken: false
+      taken: typeof slot === 'object' && slot.taken === true
     };
   });
 }
