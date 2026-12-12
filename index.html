@@ -1273,6 +1273,197 @@ textarea.fi{height:auto;min-height:140px;padding:14px 16px;resize:vertical}
 
 .ba-wrap{display:flex;flex-direction:column;gap:10px;max-width:1120px;margin:0 auto;width:100%}
 .ba-after img{display:block;width:100%;height:100%;object-fit:cover;object-position:center}
+ /* ===== PREMIUM GYMSHARK AFTER STOREFRONT ===== */
+
+.ba-after .new-store {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: #f5f5f2;
+  color: #111;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 1cqw;
+}
+
+.new-store .n-promo {
+  height: 7%;
+  min-height: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #101010;
+  color: #fff;
+  font-size: 1em;
+  font-weight: 600;
+  letter-spacing: .2em;
+}
+
+.new-store .n-header {
+  height: 13%;
+  min-height: 38px;
+  padding: 0 4%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #fff;
+  border-bottom: 1px solid #e8e8e8;
+}
+
+.new-store .n-logo {
+  font-size: 2.1em;
+  font-weight: 950;
+  letter-spacing: -.09em;
+}
+
+.new-store .n-logo span {
+  color: #a8e65b;
+}
+
+.new-store .n-nav {
+  display: flex;
+  align-items: center;
+  gap: 2.3em;
+  font-size: .95em;
+  font-weight: 700;
+  letter-spacing: .08em;
+}
+
+.new-store .n-icons {
+  font-size: 1.7em;
+  white-space: nowrap;
+}
+
+.new-store .n-hero {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 43% 57%;
+  overflow: hidden;
+  background: #e9eae5;
+}
+
+.new-store .n-copy {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 8%;
+  background: #f5f5f2;
+}
+
+.new-store .n-copy small {
+  margin-bottom: 1.5em;
+  color: #555;
+  font-size: .9em;
+  font-weight: 700;
+  letter-spacing: .17em;
+}
+
+.new-store .n-copy h2 {
+  margin: 0;
+  color: #111;
+  font-size: clamp(34px, 6.1cqw, 78px);
+  line-height: .86;
+  font-weight: 950;
+  letter-spacing: -.075em;
+}
+
+.new-store .n-copy h2 em {
+  color: #9acb4e;
+  font-style: normal;
+}
+
+.new-store .n-copy p {
+  max-width: 85%;
+  margin: 1.8em 0;
+  color: #555;
+  font-size: 1.15em;
+  line-height: 1.6;
+}
+
+.new-store .n-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.3em 1.7em;
+  background: #111;
+  color: #fff;
+  font-size: .9em;
+  font-weight: 700;
+  letter-spacing: .08em;
+  white-space: nowrap;
+}
+
+.new-store .n-photo {
+  position: relative;
+  overflow: hidden;
+  background:
+    linear-gradient(90deg, rgba(0,0,0,.08), transparent 35%),
+    url("https://images.unsplash.com/photo-1538805060514-97d9cc17730c?w=1400&auto=format&fit=crop")
+    center 35% / cover no-repeat;
+}
+
+.new-store .n-photo-caption {
+  position: absolute;
+  right: 5%;
+  bottom: 6%;
+  padding: 1em 1.4em;
+  background: rgba(15,15,15,.82);
+  color: #fff;
+  font-size: .9em;
+  font-weight: 700;
+  letter-spacing: .15em;
+}
+
+.new-store .n-footer {
+  height: 8%;
+  min-height: 24px;
+  padding: 0 4%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #fff;
+  color: #333;
+  font-size: .85em;
+  font-weight: 700;
+  letter-spacing: .12em;
+}
+
+/* Smaller screens */
+@media(max-width:640px) {
+  .new-store .n-nav {
+    gap: 1em;
+    font-size: .8em;
+  }
+
+  .new-store .n-icons {
+    font-size: 1.3em;
+  }
+
+  .new-store .n-copy {
+    padding: 6%;
+  }
+
+  .new-store .n-copy h2 {
+    font-size: 7cqw;
+  }
+
+  .new-store .n-copy p {
+    font-size: 1.5em;
+    line-height: 1.35;
+    margin: 1em 0;
+  }
+
+  .new-store .n-button {
+    padding: 1em;
+    font-size: .8em;
+  }
+}
 .ba-before{z-index:2}
 .ba-before .old{width:100%;height:100%;font-size:1cqw}
 .ba-captions{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:var(--muted);font-size:12px}
@@ -1762,8 +1953,46 @@ textarea.fi{height:auto;min-height:140px;padding:14px 16px;resize:vertical}
 <div class="sec-head"><div class="eb eyr">Shopify store transformation · Real case study</div><h2>Gymshark: From Platform Pressure to <em>Shopify Plus.</em></h2><p>A documented ecommerce migration—not a made-up redesign. Shopify's published case study explains the challenges Gymshark faced on Adobe Commerce and its move to Shopify Plus.</p></div>
 <div class="ba-wrap">
 <div class="ba-view" id="ba-view" role="group" aria-label="Drag the slider to compare an illustrative legacy storefront with the Shopify Plus case-study storefront">
-<div class="ba-after" id="ba-after"><img src="https://cdn.shopify.com/s/files/1/0693/0215/7334/files/gymshark.caseStudy01.png?v=1714426351" alt="Gymshark Shopify Plus storefront from Shopify's published case study" loading="lazy"></div>
+<div class="ba-after" id="ba-after">
+  <div class="new-store" aria-label="Illustrative premium Gymshark storefront redesign">
 
+    <div class="n-promo">
+      GYMSHARK TRAINING · ENGINEERED FOR MORE
+    </div>
+
+    <header class="n-header">
+      <div class="n-logo">GYMSHARK<span>.</span></div>
+
+      <nav class="n-nav">
+        <span>MEN</span>
+        <span>WOMEN</span>
+        <span>NEW ARRIVALS</span>
+        <span>ACCESSORIES</span>
+      </nav>
+
+      <div class="n-icons">⌕　♡　♧</div>
+    </header>
+
+    <div class="n-hero">
+      <div class="n-copy">
+        <small>THE NEXT GENERATION OF TRAINING</small>
+        <h2>BUILT<br>FOR<br><em>MORE.</em></h2>
+        <p>Purpose-built performance apparel. Designed to move with you.</p>
+        <span class="n-button">EXPLORE THE COLLECTION ↗</span>
+      </div>
+
+      <div class="n-photo">
+        <span class="n-photo-caption">TRAIN HARD. MOVE BETTER.</span>
+      </div>
+    </div>
+
+    <div class="n-footer">
+      <span>PERFORMANCE WITHOUT LIMITS</span>
+      <span>DISCOVER GYMSHARK ↗</span>
+    </div>
+  </div>
+</div>
+ 
 <div class="ba-before" id="ba-before">
   <div class="old" aria-hidden="true">
 
