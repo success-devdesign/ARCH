@@ -1292,16 +1292,186 @@ textarea.fi{height:auto;min-height:140px;padding:14px 16px;resize:vertical}
 .ba-note li{display:flex;gap:12px;font-size:16px;padding:6px 0}
 .ba-note .bad li::before{content:"\00D7";color:var(--muted);font-weight:500}
 .ba-note .ok li::before{content:"\2713";color:var(--mint);font-weight:500}
-.old{position:absolute;inset:0;background:#e9e2cf;font-family:'Times New Roman',serif;color:#222;display:flex;flex-direction:column;overflow:hidden}
-.old .o-top{background:#d11;color:#ff0;font:700 2.4cqw/1 Impact,'Arial Black',sans-serif;text-align:center;padding:1cqw}
-.old .o-nav{display:flex;flex-wrap:wrap;gap:.8cqw;background:#335;padding:.8cqw}
-.old .o-nav i{font:700 1.5cqw/1 Arial,sans-serif;font-style:normal;background:#fc0;color:#c00;padding:.6cqw 1cqw;border:1px solid #000}
-.old .o-body{display:flex;gap:1cqw;padding:1cqw;flex:1;min-height:0}
-.old .o-side{width:18%;display:flex;flex-direction:column;gap:.8cqw}
-.old .o-side i{flex:1;background:#0a8;border:2px dashed #f0f}
-.old .o-main{flex:1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.8cqw}
-.old .o-main i{background:linear-gradient(135deg,#f66,#69f);border:2px solid #000}
-.old .o-foot{background:#222;color:#0f0;font:1.5cqw/1 'Courier New',monospace;padding:.8cqw 1cqw}
+
+/* ===== REALISTIC LEGACY STOREFRONT PREVIEW ===== */
+
+.ba-view {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  container-type: inline-size;
+  overflow: hidden;
+  border: 1px solid var(--edge2);
+  touch-action: pan-y;
+  cursor: ew-resize;
+  background: #080d0c;
+  user-select: none;
+}
+
+.ba-after,
+.ba-before {
+  position: absolute;
+  inset: 0;
+}
+
+.ba-after img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+.ba-before {
+  z-index: 2;
+  clip-path: inset(0 50% 0 0);
+}
+
+.old {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: #f4f1eb;
+  color: #191919;
+  font-family: Arial, sans-serif;
+}
+
+.old .o-promo {
+  background: #202020;
+  color: #fff;
+  text-align: center;
+  padding: 1.1cqw;
+  font-size: 1.15cqw;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+}
+
+.old .o-header {
+  min-height: 9%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1.2cqw 2.4cqw;
+  background: #fff;
+  border-bottom: 1px solid #ddd;
+}
+
+.old .o-logo {
+  font-size: 2.5cqw;
+  font-weight: 1000;
+  letter-spacing: -.12em;
+  color: #111;
+}
+
+.old .o-nav {
+  display: flex;
+  gap: 2cqw;
+  align-items: center;
+}
+
+.old .o-nav span {
+  font-size: 1.15cqw;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.old .o-icons {
+  font-size: 1.5cqw;
+  letter-spacing: .6cqw;
+}
+
+.old .o-hero {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 43% 57%;
+  background: #e7e2d9;
+}
+
+.old .o-copy {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 4cqw;
+  gap: 1.6cqw;
+}
+
+.old .o-copy small {
+  font-size: 1.1cqw;
+  font-weight: 700;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+}
+
+.old .o-copy h2 {
+  font-family: Georgia, serif;
+  font-size: 4.5cqw;
+  line-height: .98;
+  letter-spacing: -.06em;
+  font-weight: 800;
+  margin: 0;
+}
+
+.old .o-copy p {
+  font-size: 1.5cqw;
+  line-height: 1.5;
+  max-width: 95%;
+  margin: 0;
+}
+
+.old .o-button {
+  display: inline-block;
+  padding: 1.4cqw 2.2cqw;
+  background: #151515;
+  color: white;
+  font-size: 1.2cqw;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: .1em;
+}
+
+.old .o-photo {
+  position: relative;
+  overflow: hidden;
+  background:
+    linear-gradient(135deg,rgba(0,0,0,.05),rgba(0,0,0,.3)),
+    url("https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=1200&auto=format&fit=crop")
+    center 42% / cover;
+}
+
+.old .o-photo-label {
+  position: absolute;
+  bottom: 3cqw;
+  right: 3cqw;
+  background: #fff;
+  padding: 1.3cqw 1.8cqw;
+  font-size: 1.15cqw;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.old .o-footer {
+  display: flex;
+  justify-content: space-between;
+  padding: 1.2cqw 2cqw;
+  background: #fff;
+  color: #555;
+  font-size: 1cqw;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
+@media(max-width:640px) {
+  .ba-view {
+    aspect-ratio: 4 / 3;
+  }
+
+  .old .o-nav {
+    gap: 1cqw;
+  }
+}
 
 /* audit and final call to action */
 .audit{display:flex;flex-wrap:wrap;gap:56px 80px;align-items:center}
@@ -1593,9 +1763,58 @@ textarea.fi{height:auto;min-height:140px;padding:14px 16px;resize:vertical}
 <div class="ba-wrap">
 <div class="ba-view" id="ba-view" role="group" aria-label="Drag the slider to compare an illustrative legacy storefront with the Shopify Plus case-study storefront">
 <div class="ba-after" id="ba-after"><img src="https://cdn.shopify.com/s/files/1/0693/0215/7334/files/gymshark.caseStudy01.png?v=1714426351" alt="Gymshark Shopify Plus storefront from Shopify's published case study" loading="lazy"></div>
-<div class="ba-before" id="ba-before"><div class="old" aria-hidden="true"><div class="o-top">SPORTSWEAR · PERFORMANCE · TRAINING</div><div class="o-nav"><i>HOME</i><i>MEN</i><i>WOMEN</i><i>NEW ARRIVALS</i><i>SALE</i></div><div class="o-body"><div class="o-side"><i></i><i></i><i></i></div><div class="o-main"><i></i><i></i><i></i><i></i></div></div><div class="o-foot">LEGACY STORE EXPERIENCE · ILLUSTRATIVE RECREATION</div></div></div>
-<span class="ba-tag l">BEFORE · LEGACY</span><span class="ba-tag r">AFTER · SHOPIFY PLUS</span><div class="ba-handle" id="ba-handle"></div>
+
+<div class="ba-before" id="ba-before">
+  <div class="old" aria-hidden="true">
+
+    <div class="o-promo">
+      Performance essentials · New collection
+    </div>
+
+    <header class="o-header">
+      <div class="o-logo">GYMSHARK</div>
+
+      <nav class="o-nav">
+        <span>Men</span>
+        <span>Women</span>
+        <span>Accessories</span>
+        <span>Sale</span>
+      </nav>
+
+      <div class="o-icons">⌕ ♡ ♧</div>
+    </header>
+
+    <div class="o-hero">
+
+      <div class="o-copy">
+        <small>Training collection  ·  2018</small>
+
+        <h2>BUILT<br>TO TRAIN.</h2>
+
+        <p>
+          Performance apparel designed for every
+          workout. Find your next training essential.
+        </p>
+
+        <span class="o-button">Shop collection</span>
+      </div>
+
+      <div class="o-photo">
+        <div class="o-photo-label">
+          Gymshark performance
+        </div>
+      </div>
+
+    </div>
+
+    <footer class="o-footer">
+      <span>Performance wear</span>
+      <span>Explore the collection →</span>
+    </footer>
+
+  </div>
 </div>
+
 <input class="ba-range" id="ba-range" type="range" min="0" max="100" value="50" aria-label="Drag to reveal the before and after storefront">
 <div class="ba-captions"><span><b>Before</b> · Illustrative legacy-store visual</span><span><b>After</b> · Published Shopify case-study image</span></div>
 </div>
