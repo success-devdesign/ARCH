@@ -2120,16 +2120,52 @@ textarea.fi{height:auto;min-height:140px;padding:14px 16px;resize:vertical}
 <li><span class="ic" data-ic="check"></span>Conversion journey</li>
 </ul>
 </div>
-<form class="formbox audit-f" id="audit-form" novalidate>
-<h2>Request a free store audit</h2>
-<div class="fld" style="flex:none"><label class="eb" for="a-url">Your store address</label><input class="fi" id="a-url" type="text" placeholder="yourstore.com" autocomplete="url"></div>
-<div class="frow">
-<div class="fld"><label class="eb" for="a-name">Name</label><input class="fi" id="a-name" type="text" autocomplete="name"></div>
-<div class="fld"><label class="eb" for="a-email">Email</label><input class="fi" id="a-email" type="email" autocomplete="email"></div>
-</div>
-<div class="fld" style="flex:none"><label class="eb" for="a-msg">What would you like us to look at? (optional)</label><textarea class="fi" id="a-msg" style="min-height:96px"></textarea></div>
-<button class="btn btn-dark" type="submit" style="align-self:flex-start">Request a Free Store Audit</button>
-<p class="status" id="audit-note" role="status" hidden>Preview only: this form is not connected yet, so nothing was sent.</p>
+<form class="formbox audit-f" id="audit-form">
+  <h2>Request a free store audit</h2>
+
+  <div class="fld" style="flex:none">
+    <label class="eb" for="a-url">Your store address</label>
+    <input class="fi" id="a-url" type="text"
+      placeholder="yourstore.com"
+      autocomplete="url" required>
+  </div>
+
+  <div class="frow">
+    <div class="fld">
+      <label class="eb" for="a-name">Name</label>
+      <input class="fi" id="a-name" type="text"
+        autocomplete="name" required>
+    </div>
+
+    <div class="fld">
+      <label class="eb" for="a-email">Email</label>
+      <input class="fi" id="a-email" type="email"
+        autocomplete="email" required>
+    </div>
+  </div>
+
+  <div class="fld" style="flex:none">
+    <label class="eb" for="a-msg">
+      What would you like us to look at? (optional)
+    </label>
+    <textarea class="fi" id="a-msg"
+      style="min-height:96px"></textarea>
+  </div>
+
+  <div class="consent">
+    <input id="a-consent" type="checkbox" required>
+    <label for="a-consent">
+      I agree to be contacted about this audit request.
+    </label>
+  </div>
+
+  <button class="btn btn-dark" type="submit"
+    style="align-self:flex-start">
+    Request a Free Store Audit
+  </button>
+
+  <p class="status" id="audit-note"
+    role="status" hidden></p>
 </form>
 </div>
 </section>
@@ -5016,12 +5052,63 @@ setPos(50);
 }
 
 /* audit form: preview only */
+/* Free Store Audit form: connected to existing contact API */
 var af = $('audit-form');
+
 if (af) {
-af.addEventListener('submit', function (e) {
-e.preventDefault();
-$('audit-note').hidden = false;
-});
+  af.addEventListener('submit', async function (e) {
+    e.preventDefault();
+
+    var form = this;
+    var note = $('audit-note');
+    var button = form.querySelector('button[type="submit"]');
+
+    note.hidden = false;
+    note.style.color = 'var(--text)';
+    note.textContent = 'Submitting your audit request...';
+
+    button.disabled = true;
+    button.textContent = 'Submitting...';
+
+    try {
+      var response = await fetch('https://api.archecommerce.online/api/contact', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          name: $('a-name').value.trim(),
+          email: $('a-email').value.trim(),
+          store_url: $('a-url').value.trim(),
+          revenue: '',
+          goal: 'Free store audit',
+          message: $('a-msg').value.trim()
+            ? 'Free Store Audit Request\n\n' + $('a-msg').value.trim()
+            : 'Free Store Audit Request',
+          consent: $('a-consent').checked
+        })
+      });
+
+      var result = await response.json();
+
+      if (!response.ok) {
+        throw new Error(
+          result.message || result.error || 'Unable to submit your audit request.'
+        );
+      }
+
+      note.textContent =
+        'Thank you! Your free store audit request has been received. Our team will review your store and contact you shortly.';
+
+      form.reset();
+
+    } catch (err) {
+      note.textContent = err.message || 'Something went wrong. Please try again.';
+    } finally {
+      button.disabled = false;
+      button.textContent = 'Request a Free Store Audit';
+    }
+  });
 }
 })();
 </script>
