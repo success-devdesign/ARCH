@@ -754,6 +754,75 @@ main.arch-page-enter{animation:arch-page-in .58s var(--arch-ease) both}
 @media(hover:hover) and (pointer:fine){.arch-tilt{transform-style:preserve-3d;will-change:transform}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}body::after{display:none}body.arch-motion-ready .arch-reveal{opacity:1;transform:none;filter:none}}
 
+
+/* FEATURED STORE SCROLLING PREVIEW */
+.featured-preview {
+  position: relative;
+  overflow: hidden;
+  border-radius: 18px;
+  background: #fff;
+  border: 1px solid rgba(20, 30, 40, .12);
+  box-shadow: 0 20px 55px rgba(20, 30, 40, .12);
+}
+
+.featured-preview-bar {
+  height: 38px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0 15px;
+  background: #f2f1ee;
+  border-bottom: 1px solid rgba(20, 30, 40, .08);
+}
+
+.featured-preview-bar > span {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #c7c5c0;
+}
+
+.featured-preview-bar small {
+  margin-left: auto;
+  font-size: 9px;
+  letter-spacing: 1.5px;
+  font-weight: 700;
+  color: #777;
+}
+
+.featured-preview > a {
+  display: block;
+  height: 440px;
+  overflow: hidden;
+  position: relative;
+}
+
+.featured-preview img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: none;
+  object-fit: initial;
+  transform: translateY(0);
+  transition: transform 8s linear;
+  will-change: transform;
+}
+
+.featured-preview:hover img,
+.featured-preview:focus-within img {
+  transform: translateY(min(0px, calc(440px - 100%)));
+}
+
+@media (max-width: 700px) {
+  .featured-preview > a {
+    height: 340px;
+  }
+
+  .featured-preview:hover img,
+  .featured-preview:focus-within img {
+    transform: translateY(min(0px, calc(340px - 100%)));
+  }
+}
 </style>
 <style id="arch-bg3d-css">
 /* Full-site 3D background: a fixed WebGL layer behind all content. Content sits above it; the centre is softened so text stays readable. */
