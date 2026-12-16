@@ -695,6 +695,159 @@ section.sec:nth-of-type(even){background-image:radial-gradient(ellipse 58% 60% a
 </style>
  
  <style>
+  
+/* CEO EXECUTIVE PROFILE */
+.ceo-section {
+  background: #061a13;
+  color: #fff;
+  padding: clamp(65px, 8vw, 110px) 0;
+}
+
+.ceo-layout {
+  display: grid;
+  grid-template-columns: minmax(260px, 0.8fr) 1.2fr;
+  align-items: center;
+  gap: clamp(35px, 6vw, 80px);
+}
+
+/* FRAMED CEO PORTRAIT */
+.ceo-image {
+  position: relative;
+  width: 100%;
+  max-width: 390px;
+  margin: 0 auto;
+  padding: 10px;
+  border: 1px solid rgba(22, 217, 107, .45);
+  border-radius: 20px;
+  background: linear-gradient(145deg, #123b29, #07140f);
+  box-shadow: 0 25px 65px rgba(0, 0, 0, .3);
+}
+
+.ceo-image img {
+  display: block;
+  width: 100%;
+  height: 460px;
+  object-fit: cover;
+  object-position: center top;
+  border-radius: 13px;
+}
+
+.ceo-image-label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 15px 5px 5px;
+  flex-wrap: wrap;
+}
+
+.ceo-image-label span {
+  font-size: 9px;
+  letter-spacing: 1.5px;
+  color: #a9c6b4;
+}
+
+.ceo-image-label strong {
+  font-size: 10px;
+  color: #16d96b;
+  letter-spacing: 1px;
+}
+
+/* CEO DETAILS */
+.ceo-content h2 {
+  color: #fff;
+  font-size: clamp(32px, 4vw, 52px);
+  margin: 12px 0 22px;
+}
+
+.ceo-content h2 em {
+  color: #16d96b;
+}
+
+.ceo-content h3 {
+  font-size: 25px;
+  margin-bottom: 5px;
+  color: #fff;
+}
+
+.ceo-role {
+  color: #16d96b;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  margin-bottom: 24px;
+}
+
+.ceo-content > p {
+  color: #c4d2ca;
+  line-height: 1.85;
+  margin-bottom: 16px;
+}
+
+.ceo-expertise {
+  margin-top: 28px;
+}
+
+.ceo-expertise .eb {
+  color: #16d96b;
+  margin-bottom: 15px;
+}
+
+.ceo-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+
+.ceo-tags span {
+  border: 1px solid rgba(22, 217, 107, .3);
+  background: rgba(22, 217, 107, .07);
+  color: #d8e8de;
+  border-radius: 30px;
+  padding: 9px 13px;
+  font-size: 11px;
+}
+
+.ceo-signoff {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  border-left: 2px solid #16d96b;
+  padding-left: 16px;
+  margin-top: 30px;
+}
+
+.ceo-signoff strong {
+  color: #fff;
+  font-size: 14px;
+}
+
+.ceo-signoff span {
+  color: #9db5a6;
+  font-size: 12px;
+}
+
+/* RESPONSIVE */
+@media (max-width: 760px) {
+  .ceo-layout {
+    grid-template-columns: 1fr;
+    gap: 38px;
+  }
+
+  .ceo-image {
+    max-width: 320px;
+  }
+
+  .ceo-image img {
+    height: 390px;
+  }
+
+  .ceo-content {
+    text-align: left;
+  }
+}
+ </style>
+ <style>
 /* ARCH premium motion system — restrained, accessible and performance-aware */
 :root{--arch-ease:cubic-bezier(.22,.72,.18,1);--arch-motion:720ms}
 html{scroll-behavior:smooth;scroll-padding-top:92px}
@@ -2497,7 +2650,8 @@ textarea.fi{height:auto;min-height:140px;padding:14px 16px;resize:vertical}
         alt="David B. Michael, Founder and CEO of ARCH Ecommerce Solution"
         loading="lazy">
     </div>
-
+ <div class="ceo-image-label">
+      </div>
     <div class="ceo-content">
       <div class="eb eyr">EXECUTIVE LEADERSHIP</div>
 
