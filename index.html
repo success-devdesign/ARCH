@@ -830,19 +830,42 @@ section.sec:nth-of-type(even){background-image:radial-gradient(ellipse 58% 60% a
   font-size: 12px;
 }
 
-/* Stack only on narrow mobile screens */
+
+/* RESPONSIVE CEO PROFILE */
 @media (max-width: 700px) {
   .ceo-layout {
-    grid-template-columns: 1fr;
-    gap: 32px;
+    grid-template-columns: minmax(115px, 0.7fr) minmax(0, 1.3fr);
+    align-items: start;
+    gap: 20px;
   }
 
   .ceo-image {
-    max-width: 280px;
+    max-width: 200px;
+  }
+
+  .ceo-image img {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    object-position: center top;
   }
 
   .ceo-content {
     text-align: left;
+    min-width: 0;
+  }
+}
+
+/* Stack on very narrow phones */
+@media (max-width: 380px) {
+  .ceo-layout {
+    grid-template-columns: 1fr;
+    gap: 30px;
+  }
+
+  .ceo-image {
+    max-width: 250px;
   }
 }
  </style>
