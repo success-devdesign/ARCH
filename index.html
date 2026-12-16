@@ -705,16 +705,18 @@ section.sec:nth-of-type(even){background-image:radial-gradient(ellipse 58% 60% a
 
 .ceo-layout {
   display: grid;
-  grid-template-columns: minmax(260px, 0.8fr) 1.2fr;
+  grid-template-columns: minmax(150px, 0.75fr) minmax(0, 1.25fr);
   align-items: center;
-  gap: clamp(35px, 6vw, 80px);
+  gap: clamp(24px, 5vw, 65px);
+  max-width: 1100px;
+  margin: 0 auto;
 }
 
 /* FRAMED CEO PORTRAIT */
 .ceo-image {
   position: relative;
   width: 100%;
-  max-width: 390px;
+  max-width: 340px;
   margin: 0 auto;
   padding: 10px;
   border: 1px solid rgba(22, 217, 107, .45);
@@ -726,7 +728,8 @@ section.sec:nth-of-type(even){background-image:radial-gradient(ellipse 58% 60% a
 .ceo-image img {
   display: block;
   width: 100%;
-  height: 460px;
+  height: auto;
+  aspect-ratio: 4 / 5;
   object-fit: cover;
   object-position: center top;
   border-radius: 13px;
@@ -827,19 +830,15 @@ section.sec:nth-of-type(even){background-image:radial-gradient(ellipse 58% 60% a
   font-size: 12px;
 }
 
-/* RESPONSIVE */
-@media (max-width: 760px) {
+/* Stack only on narrow mobile screens */
+@media (max-width: 700px) {
   .ceo-layout {
     grid-template-columns: 1fr;
-    gap: 38px;
+    gap: 32px;
   }
 
   .ceo-image {
-    max-width: 320px;
-  }
-
-  .ceo-image img {
-    height: 390px;
+    max-width: 280px;
   }
 
   .ceo-content {
