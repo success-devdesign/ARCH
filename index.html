@@ -1995,6 +1995,49 @@ textarea.fi{height:auto;min-height:140px;padding:14px 16px;resize:vertical}
  pointer-events: none;}
 .bk-form{display:flex;flex-direction:column;gap:16px;margin-top:18px}
 .bk-form .fld{display:flex;flex-direction:column;gap:6px}
+ 
+/* COMPACT BOOKING FORM SPACING */
+.bk-side {
+  display: block;
+}
+
+.bk-form {
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: flex-start !important;
+  align-items: stretch !important;
+  gap: 12px !important;
+  margin-top: 14px !important;
+  height: auto !important;
+  min-height: 0 !important;
+}
+
+.bk-form > .fld {
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: flex-start !important;
+  gap: 5px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  flex: 0 0 auto !important;
+}
+
+.bk-form .fi {
+  margin: 0 !important;
+}
+
+.bk-form textarea.fi {
+  min-height: 85px;
+}
+
+.bk-form .consent {
+  margin-top: 2px;
+}
+
+.bk-form .btns {
+  margin-top: 4px;
+}
+
 .bk-chosen{padding:12px 14px;border:1px solid var(--edge2);background:rgba(91,227,158,.08);color:var(--text);font-size:16px}
 .bk-ok{display:flex;flex-direction:column;gap:14px}
 .bk-ok .tick{width:52px;height:52px;border-radius:50%;border:1px solid var(--mint);color:var(--mint);display:flex;align-items:center;justify-content:center;font-size:26px}
