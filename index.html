@@ -1005,6 +1005,80 @@ main.arch-page-enter{animation:arch-page-in .58s var(--arch-ease) both}
 #bg3d{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;display:block;opacity:0;transition:opacity 1.4s ease;-webkit-mask-image:radial-gradient(ellipse 58% 52% at 50% 46%,rgba(0,0,0,.34) 0%,rgba(0,0,0,.62) 55%,#000 100%);mask-image:radial-gradient(ellipse 58% 52% at 50% 46%,rgba(0,0,0,.34) 0%,rgba(0,0,0,.62) 55%,#000 100%)}
 #bg3d.on{opacity:1}
 .top,main,#cta,footer{position:relative;z-index:1}
+
+ /* TERMS OF SERVICE PAGINATION */
+
+.terms-reader {
+  width: 100%;
+  max-width: 850px;
+  margin: 0 auto;
+}
+
+.terms-page-indicator {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.terms-content .terms-page {
+  display: none;
+  width: 100%;
+  min-height: 11in;
+  height: 11in;
+  box-sizing: border-box;
+  padding: 0.65in;
+  background: #fff;
+  border: 1px solid rgba(0,0,0,.08);
+  box-shadow: 0 12px 35px rgba(0,0,0,.07);
+  overflow: hidden;
+}
+
+.terms-content .terms-page.active {
+  display: block;
+}
+
+.terms-pagination {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-top: 24px;
+}
+
+.terms-pagination button {
+  border: 1px solid var(--text);
+  background: var(--text);
+  color: #fff;
+  padding: 12px 22px;
+  border-radius: 6px;
+  cursor: pointer;
+  font: inherit;
+}
+
+.terms-pagination button:disabled {
+  opacity: .35;
+  cursor: not-allowed;
+}
+
+.terms-pagination span {
+  font-size: 14px;
+  color: var(--muted);
+}
+
+@media (max-width: 600px) {
+  .terms-content .terms-page {
+    height: auto;
+    min-height: 0;
+    padding: 24px 20px;
+  }
+
+  .terms-pagination button {
+    padding: 10px 14px;
+  }
+}
 </style>
 </head><body>
 <canvas id="bg3d" aria-hidden="true"></canvas>
@@ -5093,6 +5167,85 @@ $('menu').classList.remove('open');
 $('burger').setAttribute('aria-expanded', 'false');
 }
 
+function renderTermsPages() {
+  var article = document.querySelector('#v-terms .terms-content');
+  if (!article) return;
+
+  if (article.querySelector('.terms-page')) return;
+
+  var originalNodes = Array.prototype.slice.call(article.children);
+  article.innerHTML = '';
+
+  var pages = [];
+  var page = document.createElement('div');
+  page.className = 'terms-page';
+
+  article.appendChild(page);
+
+  function createPage() {
+    page = document.createElement('div');
+    page.className = 'terms-page';
+    page.style.display = 'block';
+    page.style.position = 'absolute';
+    page.style.visibility = 'hidden';
+    article.appendChild(page);
+  }
+
+  page.style.display = 'block';
+  page.style.position = 'absolute';
+  page.style.visibility = 'hidden';
+
+  originalNodes.forEach(function (node) {
+    page.appendChild(node);
+
+    if (page.scrollHeight > page.clientHeight && page.children.length > 1) {
+      page.removeChild(node);
+      pages.push(page);
+      createPage();
+      page.appendChild(node);
+    }
+  });
+
+  pages.push(page);
+
+  pages.forEach(function (p) {
+    p.style.display = '';
+    p.style.position = '';
+    p.style.visibility = '';
+    p.classList.remove('active');
+  });
+
+  var currentPage = 0;
+
+  function showTermsPage(index) {
+    if (index < 0 || index >= pages.length) return;
+
+    currentPage = index;
+
+    pages.forEach(function (p, i) {
+      p.classList.toggle('active', i === currentPage);
+    });
+
+    $('terms-page-number').textContent = 'Page ' + (currentPage + 1);
+    $('terms-page-total').textContent = 'of ' + pages.length;
+    $('terms-page-status').textContent =
+      'Page ' + (currentPage + 1) + ' of ' + pages.length;
+
+    $('terms-prev').disabled = currentPage === 0;
+    $('terms-next').disabled = currentPage === pages.length - 1;
+  }
+
+  $('terms-prev').onclick = function () {
+    showTermsPage(currentPage - 1);
+    window.scrollTo(0, 0);
+  };
+
+  $('terms-next').onclick = function () {
+    showTermsPage(currentPage + 1);
+    window.scrollTo(0, 0);
+  };
+ showTermsPage(0);}
+ 
 function route() {
 var h = (location.hash || '').replace(/^#/, '').split('?')[0];
  var sv = SVC_BY_SLUG[h] || null;
@@ -5117,6 +5270,9 @@ var h = (location.hash || '').replace(/^#/, '').split('?')[0];
   if (sv) {
     renderDetail(sv);
   }
+ if (h === 'terms') {
+  renderTermsPages();
+}
 
   if (h === 'dashboard') {
     loadClientDashboard();
