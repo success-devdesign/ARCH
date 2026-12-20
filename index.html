@@ -2949,8 +2949,12 @@ textarea.fi{height:auto;min-height:140px;padding:14px 16px;resize:vertical}
 
   <section class="bg-cream">
     <div class="wrap" style="max-width:900px;padding-bottom:clamp(64px,9vw,110px)">
-      <article class="terms-content" style="font-size:16px;line-height:1.85;color:var(--text)">
-
+<div class="terms-reader">
+<div class="terms-page-indicator">
+    <span id="terms-page-number">Page 1</span>
+    <span id="terms-page-total"></span>
+  </div>
+  <article class="terms-content" style="font-size:16px;line-height:1.85;color:var(--text)">
         <p><strong>Effective Date:</strong> 20 December 2026<br>
         <strong>Last Updated:</strong> 20 December 2026</p>
 
@@ -3504,6 +3508,18 @@ textarea.fi{height:auto;min-height:140px;padding:14px 16px;resize:vertical}
         <p>Thank you for choosing ARCH Ecommerce Solution.</p>
         <p>We believe successful ecommerce partnerships are built on trust, honest communication, professional execution, accountability and a shared commitment to continuous improvement.</p>
         <p>Our objective is to provide thoughtful digital solutions, deliver the services agreed with our clients and build long-term professional relationships based on integrity and measurable progress.</p>
+       </article>
+      <div class="terms-pagination">
+        <button type="button" id="terms-prev" disabled>
+          &#8592; Previous
+        </button>
+        <span id="terms-page-status">Page 1</span>
+        <button type="button" id="terms-next">
+          Next &#8594;
+        </button>
+      </div>
+
+    </div>
     </article>
   </div>
 </section>
