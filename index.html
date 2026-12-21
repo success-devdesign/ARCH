@@ -5260,12 +5260,49 @@ function renderTermsPages() {
 
       page.appendChild(node);
 
-      if (page.scrollHeight > page.clientHeight &&
-          node.tagName === 'P') {
-        page.removeChild(node);
-        splitParagraph(node);
+  if (page.scrollHeight > page.clientHeight) {
+  page.removeChild(node);
+
+  if (node.tagName === 'P') {
+    splitParagraph(node);
+  } else if (
+    node.tagName === 'UL' ||
+    node.tagName === 'OL'
+  ) {
+    splitList(node);
+  } else {
+    page.appendChild(node);
+  }
+}
+  }
+   
+function splitList(node) {
+  var items = Array.prototype.slice.call(node.children);
+  var list = node.cloneNode(false);
+  var start = parseInt(node.getAttribute('start'), 10) || 1;
+
+  page.appendChild(list);
+
+  items.forEach(function (item, index) {
+    list.appendChild(item);
+
+    if (page.scrollHeight > page.clientHeight &&
+        list.children.length > 1) {
+
+      list.removeChild(item);
+      finishPage();
+
+      list = node.cloneNode(false);
+
+      if (node.tagName === 'OL') {
+        list.setAttribute('start', start + index);
       }
+
+      page.appendChild(list);
+      list.appendChild(item);
     }
+  });
+}
   });
 
   if (page.children.length) {
