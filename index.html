@@ -1029,8 +1029,8 @@ main.arch-page-enter{animation:arch-page-in .58s var(--arch-ease) both}
   min-height: 11in;
   height: 11in;
   box-sizing: border-box;
-  padding: 0.65in;
-  background: #fff;
+padding: 0.65in 0.65in 1.05in;
+ background: #fff;
   border: 1px solid rgba(0,0,0,.08);
   box-shadow: 0 12px 35px rgba(0,0,0,.07);
   overflow: hidden;
@@ -5217,7 +5217,7 @@ function renderTermsPages() {
   originalNodes.forEach(function (node) {
     page.appendChild(node);
 
-if (page.scrollHeight > page.clientHeight - 90 && page.children.length > 1) {
+if (page.scrollHeight > page.clientHeight && page.children.length > 1) {
  page.removeChild(node);
       pages.push(page);
       createPage();
