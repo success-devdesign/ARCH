@@ -5213,9 +5213,27 @@ function renderTermsPages() {
     createPage();
   }
 
-  function fits() {
-    return page.scrollHeight <= page.clientHeight;
-  }
+function fits() {
+  var pageRect = page.getBoundingClientRect();
+  var styles = window.getComputedStyle(page);
+
+  var bottomPadding = parseFloat(styles.paddingBottom) || 0;
+  var bottomBorder = parseFloat(styles.borderBottomWidth) || 0;
+
+  var contentBottom =
+    pageRect.bottom - bottomPadding - bottomBorder;
+
+  var children = page.children;
+
+  if (!children.length) return true;
+
+  var lastChild = children[children.length - 1];
+  var lastRect = lastChild.getBoundingClientRect();
+  var lastMargin = parseFloat(
+    window.getComputedStyle(lastChild).marginBottom
+  ) || 0;
+
+  return lastRect.bottom + lastMargin <= contentBottom;}
 
   function addParagraph(node) {
     var words = node.textContent.trim().split(/\s+/);
