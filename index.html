@@ -5186,6 +5186,7 @@ $('menu').classList.remove('open');
 $('burger').setAttribute('aria-expanded', 'false');
 }
 
+
 function renderTermsPages() {
   var article = document.querySelector('#v-terms .terms-content');
   if (!article) return;
@@ -5196,7 +5197,7 @@ function renderTermsPages() {
   article.innerHTML = '';
 
   var pages = [];
-  var page = document.createElement('div');
+  var page;
 
   function createPage() {
     page = document.createElement('div');
@@ -5208,101 +5209,88 @@ function renderTermsPages() {
   }
 
   function finishPage() {
-    if (page.children.length) {
-      pages.push(page);
-    }
+    if (page.children.length) pages.push(page);
     createPage();
   }
 
-  createPage();
+  function fits() {
+    return page.scrollHeight <= page.clientHeight;
+  }
 
-  function splitParagraph(node) {
+  function addParagraph(node) {
     var words = node.textContent.trim().split(/\s+/);
     var chunk = '';
-    var paragraph = document.createElement('p');
-
-    Array.prototype.forEach.call(node.attributes, function (attr) {
-      paragraph.setAttribute(attr.name, attr.value);
-    });
 
     words.forEach(function (word) {
       var test = chunk ? chunk + ' ' + word : word;
-      paragraph.textContent = test;
-      page.appendChild(paragraph);
+      var p = node.cloneNode(false);
+      p.textContent = test;
+      page.appendChild(p);
 
-      if (page.scrollHeight > page.clientHeight && chunk) {
-        page.removeChild(paragraph);
+      if (!fits() && chunk) {
+        page.removeChild(p);
         finishPage();
 
-        paragraph = document.createElement('p');
-        Array.prototype.forEach.call(node.attributes, function (attr) {
-          paragraph.setAttribute(attr.name, attr.value);
-        });
-
+        p = node.cloneNode(false);
+        p.textContent = word;
+        page.appendChild(p);
         chunk = word;
-        paragraph.textContent = chunk;
-        page.appendChild(paragraph);
       } else {
         chunk = test;
       }
     });
   }
 
+  function addList(node) {
+    var items = Array.prototype.slice.call(node.children);
+    var list = node.cloneNode(false);
+    var start = parseInt(node.getAttribute('start'), 10) || 1;
+
+    page.appendChild(list);
+
+    items.forEach(function (item, index) {
+      var copy = item.cloneNode(true);
+      list.appendChild(copy);
+
+      if (!fits() && list.children.length > 1) {
+        list.removeChild(copy);
+        finishPage();
+
+        list = node.cloneNode(false);
+
+        if (node.tagName === 'OL') {
+          list.setAttribute('start', start + index);
+        }
+
+        page.appendChild(list);
+        list.appendChild(copy);
+      }
+    });
+  }
+
+  createPage();
+
   originalNodes.forEach(function (node) {
     page.appendChild(node);
 
-    if (page.scrollHeight > page.clientHeight) {
-      page.removeChild(node);
+    if (fits()) return;
 
-      if (page.children.length) {
-        finishPage();
-      }
+    page.removeChild(node);
 
-      page.appendChild(node);
-
-  if (page.scrollHeight > page.clientHeight) {
-  page.removeChild(node);
-
-  if (node.tagName === 'P') {
-    splitParagraph(node);
-  } else if (
-    node.tagName === 'UL' ||
-    node.tagName === 'OL'
-  ) {
-    splitList(node);
-  } else {
-    page.appendChild(node);
-  }
-}
-  }
-   
-function splitList(node) {
-  var items = Array.prototype.slice.call(node.children);
-  var list = node.cloneNode(false);
-  var start = parseInt(node.getAttribute('start'), 10) || 1;
-
-  page.appendChild(list);
-
-  items.forEach(function (item, index) {
-    list.appendChild(item);
-
-    if (page.scrollHeight > page.clientHeight &&
-        list.children.length > 1) {
-
-      list.removeChild(item);
+    if (page.children.length) {
       finishPage();
-
-      list = node.cloneNode(false);
-
-      if (node.tagName === 'OL') {
-        list.setAttribute('start', start + index);
-      }
-
-      page.appendChild(list);
-      list.appendChild(item);
     }
-  });
-}
+
+    if (node.tagName === 'P') {
+      addParagraph(node);
+    } else if (
+      node.tagName === 'UL' ||
+      node.tagName === 'OL'
+    ) {
+      addList(node);
+    } else {
+      page.appendChild(node);
+    }
   });
 
   if (page.children.length) {
@@ -5353,7 +5341,6 @@ function splitList(node) {
   showTermsPage(0);
 }
 
- 
 function route() {
 var h = (location.hash || '').replace(/^#/, '').split('?')[0];
  var sv = SVC_BY_SLUG[h] || null;
