@@ -5258,33 +5258,38 @@ function fits() {
       }
     });
   }
+ 
+function addList(node) {
+  var items = Array.prototype.slice.call(node.children);
+  var list = node.cloneNode(false);
+  var start = parseInt(node.getAttribute('start'), 10) || 1;
 
-  function addList(node) {
-    var items = Array.prototype.slice.call(node.children);
-    var list = node.cloneNode(false);
-    var start = parseInt(node.getAttribute('start'), 10) || 1;
+  page.appendChild(list);
 
-    page.appendChild(list);
+  items.forEach(function (item, index) {
+    var copy = item.cloneNode(true);
+    list.appendChild(copy);
 
-    items.forEach(function (item, index) {
-      var copy = item.cloneNode(true);
-      list.appendChild(copy);
+    if (!fits()) {
+      list.removeChild(copy);
 
-      if (!fits() && list.children.length > 1) {
-        list.removeChild(copy);
-        finishPage();
-
-        list = node.cloneNode(false);
-
-        if (node.tagName === 'OL') {
-          list.setAttribute('start', start + index);
-        }
-
-        page.appendChild(list);
-        list.appendChild(copy);
+      if (!list.children.length) {
+        page.removeChild(list);
       }
-    });
-  }
+
+      finishPage();
+
+      list = node.cloneNode(false);
+
+      if (node.tagName === 'OL') {
+        list.setAttribute('start', start + index);
+      }
+
+      page.appendChild(list);
+      list.appendChild(copy);
+    }
+  });
+}
 
   createPage();
 
