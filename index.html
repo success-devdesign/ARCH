@@ -5197,9 +5197,6 @@ function renderTermsPages() {
 
   var pages = [];
   var page = document.createElement('div');
-  page.className = 'terms-page';
-
-  article.appendChild(page);
 
   function createPage() {
     page = document.createElement('div');
@@ -5210,22 +5207,70 @@ function renderTermsPages() {
     article.appendChild(page);
   }
 
-  page.style.display = 'block';
-  page.style.position = 'absolute';
-  page.style.visibility = 'hidden';
+  function finishPage() {
+    if (page.children.length) {
+      pages.push(page);
+    }
+    createPage();
+  }
+
+  createPage();
+
+  function splitParagraph(node) {
+    var words = node.textContent.trim().split(/\s+/);
+    var chunk = '';
+    var paragraph = document.createElement('p');
+
+    Array.prototype.forEach.call(node.attributes, function (attr) {
+      paragraph.setAttribute(attr.name, attr.value);
+    });
+
+    words.forEach(function (word) {
+      var test = chunk ? chunk + ' ' + word : word;
+      paragraph.textContent = test;
+      page.appendChild(paragraph);
+
+      if (page.scrollHeight > page.clientHeight && chunk) {
+        page.removeChild(paragraph);
+        finishPage();
+
+        paragraph = document.createElement('p');
+        Array.prototype.forEach.call(node.attributes, function (attr) {
+          paragraph.setAttribute(attr.name, attr.value);
+        });
+
+        chunk = word;
+        paragraph.textContent = chunk;
+        page.appendChild(paragraph);
+      } else {
+        chunk = test;
+      }
+    });
+  }
 
   originalNodes.forEach(function (node) {
     page.appendChild(node);
 
-if (page.scrollHeight > page.clientHeight && page.children.length > 1) {
- page.removeChild(node);
-      pages.push(page);
-      createPage();
+    if (page.scrollHeight > page.clientHeight) {
+      page.removeChild(node);
+
+      if (page.children.length) {
+        finishPage();
+      }
+
       page.appendChild(node);
+
+      if (page.scrollHeight > page.clientHeight &&
+          node.tagName === 'P') {
+        page.removeChild(node);
+        splitParagraph(node);
+      }
     }
   });
 
-  pages.push(page);
+  if (page.children.length) {
+    pages.push(page);
+  }
 
   pages.forEach(function (p) {
     p.style.display = '';
@@ -5245,8 +5290,12 @@ if (page.scrollHeight > page.clientHeight && page.children.length > 1) {
       p.classList.toggle('active', i === currentPage);
     });
 
-    $('terms-page-number').textContent = 'Page ' + (currentPage + 1);
-    $('terms-page-total').textContent = 'of ' + pages.length;
+    $('terms-page-number').textContent =
+      'Page ' + (currentPage + 1);
+
+    $('terms-page-total').textContent =
+      'of ' + pages.length;
+
     $('terms-page-status').textContent =
       'Page ' + (currentPage + 1) + ' of ' + pages.length;
 
@@ -5263,7 +5312,10 @@ if (page.scrollHeight > page.clientHeight && page.children.length > 1) {
     showTermsPage(currentPage + 1);
     window.scrollTo(0, 0);
   };
- showTermsPage(0);}
+
+  showTermsPage(0);
+}
+
  
 function route() {
 var h = (location.hash || '').replace(/^#/, '').split('?')[0];
