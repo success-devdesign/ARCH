@@ -5217,8 +5217,8 @@ function renderTermsPages() {
   originalNodes.forEach(function (node) {
     page.appendChild(node);
 
-    if (page.scrollHeight > page.clientHeight && page.children.length > 1) {
-      page.removeChild(node);
+if (page.scrollHeight > page.clientHeight - 90 && page.children.length > 1) {
+ page.removeChild(node);
       pages.push(page);
       createPage();
       page.appendChild(node);
